@@ -1,0 +1,12 @@
+target/
+dbt_packages/
+dbt_internal_packages/
+logs/
+.env
+nul
+
+.vscode/
+.mcp.json
+.claude/
+venv/
+models/README.md

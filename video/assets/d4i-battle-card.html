@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D4I Accelerator — Battle Card | Lingaro</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple-dark:   #6B2D8B;
+      --purple-accent: #9B59B6;
+      --purple-light:  #E8D5F0;
+      --purple-mid:    #D4A8E8;
+      --white:         #FFFFFF;
+      --off-white:     #FAFAFA;
+      --text-dark:     #1A1A2E;
+      --text-mid:      #3D3D5C;
+      --text-light:    #6B6B8A;
+      --border:        #DDD5E8;
+      --shadow-sm:     0 2px 8px rgba(107, 45, 139, 0.10);
+      --shadow-md:     0 4px 18px rgba(107, 45, 139, 0.15);
+      --shadow-lg:     0 8px 32px rgba(107, 45, 139, 0.18);
+      --radius:        10px;
+      --radius-sm:     6px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    html {
+      font-family: var(--font);
+      font-size: 13.5px;
+      color: var(--text-dark);
+      background: #F2EBF8;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ── Page wrapper ─────────────────────────────────────────────── */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 24px auto;
+      background: var(--white);
+      box-shadow: 0 12px 48px rgba(107, 45, 139, 0.22);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ───────────────────────────────────────────────────── */
+    .header {
+      background: linear-gradient(135deg, var(--purple-dark) 0%, #4A1D6A 55%, #3A1255 100%);
+      padding: 28px 36px 24px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: rgba(155, 89, 182, 0.18);
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; right: 120px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(155, 89, 182, 0.10);
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-left { flex: 1; }
+
+    .header-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.30);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--purple-mid);
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .header h1 span {
+      color: var(--purple-mid);
+    }
+
+    .header-tagline {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.88);
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .header-tagline span {
+      color: var(--purple-mid);
+      font-weight: 700;
+    }
+
+    .header-quote {
+      background: rgba(255,255,255,0.09);
+      border-left: 3px solid var(--purple-mid);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.80);
+      font-style: italic;
+      max-width: 420px;
+    }
+
+    .header-quote strong {
+      font-style: normal;
+      color: rgba(255,255,255,0.60);
+      font-size: 10.5px;
+      display: block;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .logo-block {
+      text-align: right;
+      flex-shrink: 0;
+      margin-left: 24px;
+      padding-top: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-wordmark {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--white);
+    }
+
+    .logo-wordmark em {
+      font-style: normal;
+      color: var(--purple-mid);
+    }
+
+    .logo-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      margin-top: 2px;
+    }
+
+    /* ── SECTION COMMON ───────────────────────────────────────────── */
+    .section {
+      padding: 22px 36px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.18;
+      border-radius: 2px;
+    }
+
+    /* ── SECTION 1 — What is D4I? ─────────────────────────────────── */
+    .section-what {
+      background: var(--white);
+      padding-bottom: 18px;
+    }
+
+    .section-what .section-title {
+      color: var(--purple-dark);
+    }
+
+    .what-body {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .what-text {
+      flex: 1;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-mid);
+    }
+
+    .what-text strong {
+      color: var(--purple-dark);
+    }
+
+    .what-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+      width: 168px;
+    }
+
+    .pillar {
+      background: var(--purple-light);
+      border-left: 3px solid var(--purple-accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--purple-dark);
+    }
+
+    /* ── SECTION 2 — Available Assets ────────────────────────────── */
+    .section-assets {
+      background: var(--purple-light);
+    }
+
+    .section-assets .section-title {
+      color: var(--purple-dark);
+    }
+
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .asset-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      box-shadow: var(--shadow-sm);
+      border-top: 3px solid var(--purple-accent);
+      transition: box-shadow 0.2s;
+    }
+
+    .asset-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .asset-icon {
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, var(--purple-dark), var(--purple-accent));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      color: var(--white);
+      font-size: 14px;
+    }
+
+    .asset-card h4 {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 5px;
+      line-height: 1.3;
+    }
+
+    .asset-card p {
+      font-size: 10.5px;
+      color: var(--text-mid);
+      line-height: 1.5;
+    }
+
+    /* ── SECTION 3 — How D4I Accelerates ─────────────────────────── */
+    .section-how {
+      background: var(--white);
+    }
+
+    .section-how .section-title {
+      color: var(--purple-dark);
+    }
+
+    .how-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .how-col {
+      background: var(--off-white);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      box-shadow: var(--shadow-sm);
+      border-top: 3px solid var(--purple-dark);
+    }
+
+    .how-col h4 {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .how-col h4 .col-icon {
+      width: 22px;
+      height: 22px;
+      background: var(--purple-dark);
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .how-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .how-col ul li {
+      font-size: 11px;
+      color: var(--text-mid);
+      line-height: 1.45;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .how-col ul li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--purple-accent);
+      font-size: 10px;
+      top: 1px;
+    }
+
+    /* ── SECTION 4 — Productivity Gains ──────────────────────────── */
+    .section-gains {
+      background: linear-gradient(135deg, var(--purple-dark) 0%, #4A1D6A 60%, #3A1255 100%);
+      color: var(--white);
+    }
+
+    .section-gains .section-title {
+      color: var(--white);
+    }
+
+    .gains-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gains-table thead tr {
+      background: rgba(255,255,255,0.12);
+    }
+
+    .gains-table thead th {
+      padding: 10px 14px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.75);
+      text-align: left;
+    }
+
+    .gains-table thead th:not(:first-child) {
+      text-align: center;
+    }
+
+    .gains-table tbody tr {
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.15s;
+    }
+
+    .gains-table tbody tr:hover {
+      background: rgba(255,255,255,0.09);
+    }
+
+    .gains-table tbody tr:last-child {
+      background: rgba(255,255,255,0.13);
+      border-bottom: none;
+    }
+
+    .gains-table tbody tr:last-child td {
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .gains-table tbody td {
+      padding: 9px 14px;
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.90);
+    }
+
+    .gains-table tbody td:not(:first-child) {
+      text-align: center;
+    }
+
+    .gains-table .td-before {
+      color: rgba(255,180,180,0.90);
+      font-weight: 600;
+    }
+
+    .gains-table .td-after {
+      color: #90EE90;
+      font-weight: 700;
+    }
+
+    .gains-table .td-reduction {
+      background: rgba(155, 89, 182, 0.30);
+      border-radius: 4px;
+      font-weight: 800;
+      color: var(--purple-mid);
+    }
+
+    .gains-note {
+      margin-top: 10px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.45);
+      font-style: italic;
+    }
+
+    /* ── SECTION 5 — Value for Client ────────────────────────────── */
+    .section-value {
+      background: var(--purple-light);
+    }
+
+    .section-value .section-title {
+      color: var(--purple-dark);
+    }
+
+    .value-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .value-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      border-bottom: 3px solid var(--purple-accent);
+    }
+
+    .value-card-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--purple-dark), var(--purple-accent));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 22px;
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(107, 45, 139, 0.30);
+    }
+
+    .value-card h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 8px;
+    }
+
+    .value-card p {
+      font-size: 11.5px;
+      color: var(--text-mid);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ───────────────────────────────────────────────────── */
+    .footer {
+      background: linear-gradient(135deg, #3A1255 0%, var(--purple-dark) 100%);
+      padding: 16px 36px;
+      margin-top: auto;
+    }
+
+    .footer-use-cases {
+      font-size: 11px;
+      color: rgba(255,255,255,0.80);
+      font-weight: 500;
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+
+    .footer-use-cases span {
+      color: var(--purple-mid);
+      font-weight: 700;
+    }
+
+    .footer-credit {
+      font-size: 10px;
+      color: rgba(255,255,255,0.38);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Divider accent ───────────────────────────────────────────── */
+    .section-divider {
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple-dark), var(--purple-accent), var(--purple-light));
+    }
+
+    /* ── Print styles ─────────────────────────────────────────────── */
+    @media print {
+      html { background: none; font-size: 12px; }
+      .page {
+        width: 100%;
+        margin: 0;
+        box-shadow: none;
+        min-height: auto;
+      }
+      .asset-card:hover, .gains-table tbody tr:hover { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════════════ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="header-badge">Proprietary Accelerator &nbsp;·&nbsp; Confidential</div>
+        <h1>Data-4-Insights (<span>D4I</span>) Accelerator</h1>
+        <p class="header-tagline">
+          Deliver Analytics Use Cases at
+          <span>4x Speed</span> &nbsp;·&nbsp; <span>4x Value</span>
+        </p>
+        <div class="header-quote">
+          "Algorithms are Off-the-Shelf — Differentiation is in the Data."
+          <strong>— Gartner</strong>
+        </div>
+      </div>
+      <div class="logo-block">
+        <div class="logo-wordmark">Linga<em>ro</em></div>
+        <div class="logo-sub">Data &amp; AI Consulting</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SECTION 1 — What is D4I?
+  ═══════════════════════════════════════════════════════════════ -->
+  <section class="section section-what">
+    <div class="section-title" style="color: var(--purple-dark);">What is D4I?</div>
+    <div class="what-body">
+      <div class="what-text">
+        <strong>Data-4-Insights (D4I)</strong> is Lingaro's proprietary accelerator — a curated, AI-ready knowledge
+        repository built from real-world analytics projects. Pre-built engineering assets, data models, and pipelines
+        for high-demand use cases let your team <strong>skip the "build from scratch" phase entirely</strong>,
+        compressing months of discovery and development into days of structured, validated delivery.
+        Every asset in D4I has been forged in production environments and refined across multiple client engagements,
+        ensuring that what you receive is proven, documented, and immediately deployable.
+      </div>
+      <div class="what-pillars">
+        <div class="pillar">&#9654; Curated Knowledge Repository</div>
+        <div class="pillar">&#9654; AI-Ready Engineering Assets</div>
+        <div class="pillar">&#9654; Real-World Validated Models</div>
+        <div class="pillar">&#9654; MS Fabric &amp; Databricks Ready</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SECTION 2 — Available Assets
+  ═══════════════════════════════════════════════════════════════ -->
+  <section class="section section-assets">
+    <div class="section-title">Available Assets</div>
+    <div class="assets-grid">
+
+      <div class="asset-card">
+        <div class="asset-icon">&#128196;</div>
+        <h4>Source Catalog</h4>
+        <p>Specification of source attributes, versions, column names &amp; descriptions</p>
+      </div>
+
+      <div class="asset-card">
+        <div class="asset-icon">&#127919;</div>
+        <h4>Target KPI Catalog</h4>
+        <p>Curated KPI definitions, calculation logic, and business glossary</p>
+      </div>
+
+      <div class="asset-card">
+        <div class="asset-icon">&#128257;</div>
+        <h4>Source-to-Target Mappings</h4>
+        <p>End-to-end transformation specs with lineage &amp; derivation logic</p>
+      </div>
+
+      <div class="asset-card">
+        <div class="asset-icon">&#128336;</div>
+        <h4>Common Data Models</h4>
+        <p>Standard dimensional models (facts, dimensions) per use case</p>
+      </div>
+
+      <div class="asset-card">
+        <div class="asset-icon">&#9889;</div>
+        <h4>Data Pipelines (PySpark)</h4>
+        <p>Pre-built Bronze / Silver / Gold medallion architecture pipelines</p>
+      </div>
+
+      <div class="asset-card">
+        <div class="asset-icon">&#128202;</div>
+        <h4>Visualization Templates</h4>
+        <p>BI mockups, Power BI semantic models, SQL on CDM</p>
+      </div>
+
+      <div class="asset-card">
+        <div class="asset-icon">&#129513;</div>
+        <h4>Synthetic Data Generation</h4>
+        <p>On-demand synthetic datasets for dev/test environments</p>
+      </div>
+
+      <div class="asset-card">
+        <div class="asset-icon">&#9729;</div>
+        <h4>Demo Environments</h4>
+        <p>On-demand spin-up on MS Fabric or Databricks</p>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SECTION 3 — How D4I Accelerates Your Project
+  ═══════════════════════════════════════════════════════════════ -->
+  <section class="section section-how">
+    <div class="section-title">How D4I Accelerates Your Project</div>
+    <div class="how-cols">
+
+      <div class="how-col">
+        <h4>
+          <span class="col-icon">&#9889;</span>
+          Data Pipelines
+        </h4>
+        <ul>
+          <li>Pre-built PySpark pipelines: Bronze / Silver / Gold layers</li>
+          <li>Reusable extraction &amp; transformation logic</li>
+          <li>Validation rules and data quality test cases</li>
+          <li>Reference architectures &amp; deployment plans</li>
+        </ul>
+      </div>
+
+      <div class="how-col">
+        <h4>
+          <span class="col-icon">&#128336;</span>
+          Data Models
+        </h4>
+        <ul>
+          <li>Standard CDM for Supply Chain &amp; Commercial use cases</li>
+          <li>Facts, dimensions &amp; attributes pre-defined per KPI</li>
+          <li>Full S2T mappings with lineage documentation</li>
+          <li>AI-generated SQL to produce insights on demand</li>
+        </ul>
+      </div>
+
+      <div class="how-col">
+        <h4>
+          <span class="col-icon">&#128202;</span>
+          Business Intelligence
+        </h4>
+        <ul>
+          <li>Visualization templates aligned to KPI catalog</li>
+          <li>Power BI semantic model starters &amp; Copilot prompts</li>
+          <li>Dashboard mockups generated via AI</li>
+          <li>SQL queries ready for CDM</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SECTION 4 — Productivity Gains
+  ═══════════════════════════════════════════════════════════════ -->
+  <section class="section section-gains">
+    <div class="section-title">Productivity Gains: Before vs. With D4I</div>
+    <table class="gains-table">
+      <thead>
+        <tr>
+          <th>Role / Activity</th>
+          <th>Traditional Approach</th>
+          <th>With D4I</th>
+          <th>Reduction</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Consulting / Architecture</td>
+          <td class="td-before">2 weeks</td>
+          <td class="td-after">1 day</td>
+          <td class="td-reduction">~90%</td>
+        </tr>
+        <tr>
+          <td>Business Analysis</td>
+          <td class="td-before">4 weeks</td>
+          <td class="td-after">1 day</td>
+          <td class="td-reduction">~95%</td>
+        </tr>
+        <tr>
+          <td>Data Engineering (x2 FTE)</td>
+          <td class="td-before">4 months</td>
+          <td class="td-after">1 month</td>
+          <td class="td-reduction">~75%</td>
+        </tr>
+        <tr>
+          <td>BI Development</td>
+          <td class="td-before">2 months</td>
+          <td class="td-after">2 weeks</td>
+          <td class="td-reduction">~75%</td>
+        </tr>
+        <tr>
+          <td>Total Project Cost</td>
+          <td class="td-before">~105,000 USD</td>
+          <td class="td-after">~25,000 USD</td>
+          <td class="td-reduction">~76%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="gains-note">* Based on a hypothetical scenario with standard Lingaro blended rates.</p>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SECTION 5 — Value for the Client
+  ═══════════════════════════════════════════════════════════════ -->
+  <section class="section section-value">
+    <div class="section-title">Value for the Client</div>
+    <div class="value-cards">
+
+      <div class="value-card">
+        <div class="value-card-icon">&#128640;</div>
+        <h4>Faster Delivery</h4>
+        <p>
+          Shorter lead time from project kick-off to first insights.
+          Get analytics into the hands of decision-makers faster and
+          dramatically reduce time-to-value.
+        </p>
+      </div>
+
+      <div class="value-card">
+        <div class="value-card-icon">&#128176;</div>
+        <h4>Lower Cost</h4>
+        <p>
+          Fixed-price contracts enabled by AI-assisted delivery.
+          The same budget delivers more use cases — or the same
+          scope at a fraction of the traditional cost.
+        </p>
+      </div>
+
+      <div class="value-card">
+        <div class="value-card-icon">&#9989;</div>
+        <h4>Proven &amp; Reusable</h4>
+        <p>
+          Assets based on real client projects, fully pre-documented
+          and immediately deployable on MS Fabric or Databricks with
+          minimal configuration overhead.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <p class="footer-use-cases">
+      <strong style="color: rgba(255,255,255,0.65); text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.10em;">Current Use Cases &nbsp;&#8594;&nbsp;</strong>
+      <span>Supply Chain Inventory Analytics</span>
+      &nbsp;·&nbsp;
+      <span>Transportation KPIs (OTD/OTIF)</span>
+      &nbsp;·&nbsp;
+      <span>Commercial Suggested Order</span>
+      &nbsp;·&nbsp;
+      <span>Digital Commerce</span>
+    </p>
+    <p class="footer-credit">
+      Powered by Lingaro Data-4-Insights &nbsp;·&nbsp; In alliance with Engineering Practices and Competencies
+    </p>
+  </footer>
+
+</div><!-- /.page -->
+
+</body>
+</html>

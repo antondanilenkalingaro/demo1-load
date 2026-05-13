@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: s_custom_trucktype
+    latest_version: 1
+    access: protected
+    description: Container/vehicle type reference data with capacity parameters (custom seed, not SAP).
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: TruckTypeKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: TruckTypeDesc
+        data_type: string
+      - name: MaxVolume
+        data_type: decimal(18,3)
+      - name: VolumeUnit
+        data_type: string
+      - name: MaxWeight
+        data_type: decimal(18,3)
+      - name: WeightUnit
+        data_type: string
+      - name: MaxPallets
+        data_type: int
+      - name: MaxPalletsISO
+        data_type: int
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_custom_trucktype_v1

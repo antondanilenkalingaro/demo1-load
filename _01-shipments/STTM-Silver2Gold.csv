@@ -1,0 +1,100 @@
+Target Table,Target Column,Transformation Level,Transformation Type,Mapping No,Step,Transformation Logic,Source System,Source Table,Source Column,Source Data Type,"Source Length, scale",Target Data Type,"Target Length, scale",Description
+DimTransporter,,Table,Full / Incremental load,30.1,1.0,Implement as per the details in 'Full-Incremental-Load' tab,SAP,LFA1 ,,,,,,
+DimTransporter,,Table,Slowley Changing Dimension,30.1,2.0,SCD Type 2 - Preserve History,SAP,LFA1 ,Identify existing records based on TransporterID,,,,,
+DimTransporter,,Table,Filter,30.1,3.0,Filter source records based on  Type of Vendor (Transporter) in LFA1.KTOKK column ,SAP,LFA1 ,KTOKK,,,,,
+DimTransporter,TransporterKey,Column,,30.1,4.0,As-Is,SAP,LFA1 ,System generated sequence,Number,,Number,,
+DimTransporter,TransporterID,Column,,30.1,5.0,As-Is,SAP,LFA1 ,LIFNR,String,20.0,string,20.0,
+DimTransporter,TransporterName,Column,,30.1,6.0,As-Is,SAP,LFA1 ,NAME1 ,String,200.0,string,200.0,
+DimLocation,,Table,Full / Incremental load,30.2,1.0,Implement as per the details in 'Full-Incremental-Load' tab,SAP,LFA1 ,,,,,,
+DimLocation,,Table,Slowley Changing Dimension,30.2,2.0,SCD Type 2 - Preserve History,SAP,LIKP,Identify existing records based on LocationID,,,,,
+DimLocation,,Table,,30.2.1,3.1,For Delivery Location,,,,,,,,
+DimLocation,LocationKey,Column,,30.2.1,3.2,As-Is,SAP,,System generated sequence,Number,,Number,,For Origin Locations
+DimLocation,LocationID,Column,,30.2.1,3.3,As-Is,SAP,LIKP,VSTEL,String,20.0,string,20.0,For Origin Locations
+DimLocation,LocationName,Column,Lookup,30.2.1,3.4,LIKP.VSTEL = TVSTT.VSTEL,SAP,TVSTT,VTEXT,String,200.0,string,200.0,For Origin Locations
+DimLocation,PostalCode,Column,Lookup,30.2.1,3.4,Traverse through following hierarchy to get to the adddress details: LIKP.VSTL >> TVSWZ .VSTL >> TVSWZ.WERKS >> T001W .WERKS >> T001W.ADRNR >> ADRC.ADDRNUMBER ,SAP,ADRC,POST_CODE1,String,20.0,string,20.0,
+DimLocation,City,Column,,30.2.1,3.6,As-Is,SAP,ADRC,CITY1,String,20.0,string,20.0,
+DimLocation,State,Column,,30.2.1,3.7,As-Is,SAP,ADRC,REGION,String,100.0,string,100.0,
+DimLocation,Country,Column,,30.2.1,3.8,As-Is,SAP,ADRC,COUNTRY,String,100.0,string,100.0,
+DimLocation,GlobalRegion,Column,,30.2.1,3.9,As-Is,SAP,Custom table,Depends on configuration,String,100.0,string,100.0,"ADRC does not directly store global regions or continents. For managing global regions or continents, you might need to use custom tables or additional fields in other tables. "
+DimLocation,,Table,,30.2.2,4.1,For Sales Order Location,,,,,,,,
+DimLocation,LocationKey,Column,,30.2.2,4.2,As-Is,SAP,,System generated sequence,Number,,Number,,For Origin Locations
+DimLocation,LocationID,Column,,30.2.2,4.3,Get the ADRNR where PARVW = <value for Ship-To Party>.,SAP,VBPA,ADRNR,String,20.0,string,20.0,For Origin Locations
+DimLocation,LocationName,Column,Lookup,30.2.2,4.4,VBPA.ADRNR=ADRC.ADDRNUMBER,SAP,ADRC,NAME1 ,String,200.0,string,200.0,For Origin Locations
+DimLocation,PostalCode,Column,Lookup,30.2.2,4.5,As-Is,SAP,ADRC,POST_CODE1,String,20.0,string,20.0,
+DimLocation,City,Column,,30.2.2,4.6,As-Is,SAP,ADRC,CITY1,String,20.0,string,20.0,
+DimLocation,State,Column,,30.2.2,4.7,As-Is,SAP,ADRC,REGION,String,100.0,string,100.0,
+DimLocation,Country,Column,,30.2.2,4.8,As-Is,SAP,ADRC,COUNTRY,String,100.0,string,100.0,
+DimLocation,GlobalRegion,Column,,30.2.2,4.9,As-Is,SAP,Custom table,Depends on configuration,String,100.0,string,100.0,"ADRC does not directly store global regions or continents. For managing global regions or continents, you might need to use custom tables or additional fields in other tables. "
+DimRoute,,Table,Full / Incremental load,30.3,1.0,Implement as per the details in 'Full-Incremental-Load' tab,SAP,VTTK,,,,,,
+DimRoute,,Table,Slowley Changing Dimension,30.3,2.0,SCD Type 2 - Preserve History,SAP,VTTK,Identify existing records based on RouteID,,,,,
+DimRoute,RouteKey,Column,,30.3,3.0,As-Is,SAP,,System generated sequence,Number,,Number,,
+DimRoute,RouteID,Column,,30.3,4.0,As-Is,SAP,VTTK,ROUTE,String,20.0,string,20.0,
+DimRoute,RouteDesc,Column,Lookup,30.3,5.0,Join TVRO and VTTK on ROUTE,SAP,TVRO,ROUTEDESC,String,200.0,string,200.0,
+DimShipment,,Table,Full / Incremental load,30.4,1.0,Implement as per the details in 'Full-Incremental-Load' tab,SAP,VTTK,,,,,,
+DimShipment,,Table,Slowley Changing Dimension,30.4,2.0,SCD Type 2 - Preserve History,SAP,VTTK,Identify existing records based on TransporterID,,,,,
+DimShipment,,Row,Filter,30.4,3.0,Get the Shipment records from VTTK only for the completed shipments i.e. if STTEN = 'X',SAP,VTTK,Source Level Filters,,,,,
+DimShipment,ShipmentKey,Column,,30.4,4.0,As-Is,SAP,,System generated sequence,Number,,Number,,
+DimShipment,ShipmentNo,Column,,30.4,5.0,As-Is,SAP,VTTK,TKNUM,String,20.0,string,20.0,
+DimShipment,TruckNo,Column,,30.4,6.0,As-Is,SAP,VTTK,EXTI1 ,String,20.0,string,20.0,
+DimTruckType ,TruckTypeKey,Column,,30.5,,As-Is,SAP,,System generated sequence,Number,,Number,,
+DimTruckType ,TruckTypeID,Column,,30.5,,As-Is,SAP,Custom table,TRUCK_TYPE,String,20.0,string,20.0,
+DimTruckType ,TruckTypeDesc,Column,,30.5,,As-Is,SAP,Custom table,TRUCK_TYPE_DESC,String,200.0,string,200.0,
+DimTruckType ,MaxVolume,Column,,30.5,,As-Is,SAP,Custom table,MAX_VOLUME,Number,,Number,,
+DimTruckType ,VolumeUOM,Column,,30.5,,As-Is,SAP,Custom table,VOLUME_UOM,String,20.0,string,20.0,
+DimTruckType ,MaxWeight,Column,,30.5,,As-Is,SAP,Custom table,MAX_WEIGHT,Number,,Number,,
+DimTruckType ,WeightUOM,Column,,30.5,,As-Is,SAP,Custom table,WEIGHT_UOM,String,20.0,string,20.0,
+DimTruckType ,MaxPallets,Column,,30.5,,As-Is,SAP,Custom table,MAX_PALLETS,Number,,Number,,
+DimSalesOrder,,Table,Full / Incremental load,30.6,1.0,Implement as per the details in 'Full-Incremental-Load' tab,SAP,VBAK,,,,,,
+DimSalesOrder,,Table,Slowley Changing Dimension,30.6,2.0,SCD Type 2 - Preserve History,SAP,VBAK,Identify existing records based on TransporterID,,,,,
+DimSalesOrder,,Row,Filter,30.6,3.0,Get the Sales Orders from VBAK only for the completed orders  i.e. if ?? = ??,SAP,VBAK,Source Level Filters,,,,,
+DimSalesOrder,ShipmentKey,Column,,30.6,4.0,As-Is,SAP,,System generated sequence,Number,,Number,,
+DimSalesOrder,SalesOrderNo,Column,,30.6,5.0,As-Is,SAP,VBAK,VBELN,String,20.0,string,20.0,
+DimSalesOrder,CustomerId,Column,,30.6,6.0,As-Is,SAP,VBAK,KUNNR,String,20.0,string,20.0,
+DimSalesOrder,SalesOrderDate,Column,,30.6,7.0,As-Is,SAP,VBAK,AUDAT,Date,,Date,,
+DimSalesOrder,OrderDescription,Column,,30.6,8.0,As-Is,SAP,VBAK,KTEXT,String,20.0,string,20.0,
+FactShipment,,Row,Filter,40.1,1.0,There is 1-to-1 relationship between DimShipment and this table. Bring in every record from DimShipment,SAP,,Source Level Filters,,,,,
+FactShipment,ShipmentKey,Column,Lookup,40.1,2.0,Get the ShipmentKey from DimShipment ,SAP,DimShipment,ShipmentKey,Number,,Number,,
+FactShipment,TruckTypeKey,Column,Lookup,40.1,3.0,Get the TruckTypeKey from TruckNoLookup by matching TruckNo from DimShipment,SAP,TruckNoLookup,TruckNo,String,20.0,Number,,"Cutom table is required to map TruckNo with corresponding TruckType
+TruckNo >> TruckNoLookup.TruckTypeID >> TruckTypeDim.TruckTypeKey"
+FactShipment,TransporterKey,Column,Lookup,40.1,4.0,Get the TransporterKey from DimTransporter by matching TDLNR with TransporterID,SAP,VTTK,TDLNR,String,20.0,Number,,
+FactShipment,TripStartDateKey,Column,Lookup,40.1,5.0,Get the Date_Key from DimDate by matching DATBG,SAP,VTTK,DATBG,String,20.0,Number,,
+FactShipment,ActualShipmentEndKey,Column,Lookup,40.1,6.0,Get the Date_Key from DimDate by matching DATEN,SAP,VTTK,DATEN,Date,,Number,,
+FactShipment,OriginLocationKey,Column,Lookup,40.1,7.0,Get the LocationKey from DimLocation by matching LocationID with VSTEL,SAP,LIKP,VSTEL,String,20.0,Number,,
+FactShipment,DestinationLocationKey,Column,Lookup,40.1,8.0,Get the LocationKey from DimLocation by matching LocationID with ADRNZ,SAP,VTTS,ADRNZ ,String,20.0,Number,,"SELECT
+    ADRC~STREET,
+    ADRC~HOUSE_NUM1,
+    ADRC~POST_CODE1,
+    ADRC~CITY1,
+    ADRC~COUNTRY
+FROM
+    VTTK AS ShipmentHeader
+INNER JOIN
+    VTTS AS ShipmentStage
+    ON ShipmentHeader~TKNUM = ShipmentStage~TKNUM
+INNER JOIN
+    ADRC AS Address
+    ON ShipmentStage~ADRNZ = Address~ADDRNUMBER
+WHERE
+    ShipmentHeader~TKNUM = 'YOUR_SHIPMENT_NUMBER'  "" Replace with your actual shipment number
+    AND ShipmentStage~TSRFO = (
+        SELECT MAX(TSRFO)
+        FROM VTTS
+        WHERE TKNUM = ShipmentHeader~TKNUM
+    );"
+FactShipment,RouteKey,Column,Lookup,40.1,9.0,Get the RouteKey from DimRoute by matching RouteID with Lane,SAP,VTTK,Lane,String,20.0,Number,,
+FactShipment,TotalVolume,Column,Lookup,40.1,10.0,Get the SUM(VOLUM) from LIKP for matching TKNUM for the given ShipmentKey,SAP,LIKP,VOLUM ,Number,,Number,,
+FactShipment,VolumeFillRate,Column,Lookup,40.1,11.0,TotalVolume / MaxVolume (from corresponding TruckTypeKey in TruckType Dimension),SAP,,Derived value,Number,,Number,,
+FactShipment,TotalWeight,Column,Lookup,40.1,12.0,Get the SUM(BTGEW) from LIKP for matching TKNUM for the given ShipmentKey,SAP,LIKP,BRGEW ,Number,,Number,,
+FactShipment,WeightFillRate,Column,Lookup,40.1,13.0,TotalWeight / MaxWeight (from corresponding TruckTypeKey in TruckType Dimension),SAP,,Derived value,Number,,Number,,
+FactShipment,VehicleFillRate,Column,Calculation,40.1,14.0,Max (VolumeFillRate and WeightFillRate),SAP,,Derived value,Number,,Number,,
+FactSalesOrder,,Row,Filter,40.2,1.0,There is 1-to-1 relationship between DimSalesOrder and this table. Bring in every record from DimSalesOrder,SAP,,Source Level Filters,,,,,
+FactSalesOrder,SOKey,Column,Lookup,40.2,2.0,Get SOKey from DimSalesOrder,SAP,DimSalesOrder,SOKey,Number,,Number,,
+FactSalesOrder,CustomerKey,Column,Lookup,40.2,3.0,Get the CustomerKey from DimCustomer by matching KUNNR with CustomerID,SAP,VBAK,KUNNR,Number,,Number,,
+FactSalesOrder,OrderDateKey,Column,Lookup,40.2,4.0,Get the DateKey from DimDate by matching AUDAT,SAP,VBAK,AUDAT,Number,,Number,,
+FactSalesOrder,CustomerLocationKey,Column,Lookup,40.2,5.0,Get the ADRNR for given VBELN where PARVW = value for Ship-To Party. Match ADRNR with DimLocation.LocationID.,Silver Layer,SalesOrderParties,ADRNR,Number,,Number,,
+FactSalesOrder,TotalItems,Column,Lookup,40.2,6.0,Count of itemNo for given SalesOrder,Silver Layer,DeliveryDetails,Derived value,Number,,Number,,
+FactSalesOrder,ItemsDeliveredOnTime,Column,Lookup,40.2,7.0,Sum of ItemLevelOTD for given SalesOrder,Silver Layer,DeliveryDetails,Derived value,Number,,Number,,
+FactSalesOrder,ItemsDeliveredInFull,Column,Lookup,40.2,8.0,Sum of ItemLevelIF for given SalesOrder,Silver Layer,DeliveryDetails,Derived value,Number,,Number,,
+FactSalesOrder,SOOTDIndicator,Column,Calculation,40.2,9.0,"if ItemsDeliveredOnTime = TotalItems then 1, else 0",Golden Layer,,Derived value,Number,,Number,,
+FactSalesOrder,SOInFullIndicator,Column,Calculation,40.2,10.0,"if ItemsDeliveredInFull = TotalItems then 1, else 0",Golden Layer,,Derived value,Number,,Number,,
+FactSalesOrder,OTIFIndicator,Column,Calculation,40.2,11.0,"if SOOTDIndicator = 1 and SOInFullIndicator = 1 then 1, else 0",Golden Layer,,Derived value,Number,,Number,,

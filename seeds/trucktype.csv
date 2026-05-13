@@ -1,0 +1,9 @@
+TruckTypeKey,TruckTypeDesc,MaxVolume,VolumeUnit,MaxWeight,WeightUnit,MaxPallets,MaxPalletsISO
+T0,Not Assigned,0,M3,0,KG,0,0
+T1,20-foot Dry Van (GP),33.2,M3,28000,KG,11,10
+T2,40-foot Dry Van (GP),67.7,M3,26500,KG,23,21
+T3,40-foot High Cube (HC),76,M3,26500,KG,25,22
+T4,20-foot Reefer,28,M3,27000,KG,10,9
+T5,40-foot Reefer,60,M3,26000,KG,21,20
+T6,20-foot Open Top,32.5,M3,28000,KG,11,10
+T7,40-foot Open Top,66,M3,26500,KG,23,21

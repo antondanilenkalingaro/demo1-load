@@ -1,0 +1,829 @@
+version: 2
+
+models:
+  - name: g_sap_transporter
+    latest_version: 1
+    access: protected
+    description: Transporter dimension containing data from SAP ECC Vendor Master (LFA1).
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: TransporterId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: VendorAccountKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_vendormaster')
+                field: VendorAccountKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: AccountGroupKey
+        data_type: string
+      - name: VendorName
+        data_type: string
+      - name: AddressKey
+        data_type: string
+      - name: City
+        data_type: string
+      - name: Street
+        data_type: string
+      - name: PostalCode
+        data_type: string
+      - name: CountryKey
+        data_type: string
+      - name: LanguageKey
+        data_type: string
+      - name: IndustryKey
+        data_type: string
+      - name: ServiceTypeGroup
+        data_type: string
+      - name: RecordCreateDate
+        data_type: date
+      - name: DeletionFlag
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_dTransporter_v1
+
+  - name: g_sap_route
+    latest_version: 1
+    access: protected
+    description: Route dimension containing route master data from SAP ECC (TVRO). Includes distances, durations, shipping types, and weight limits.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: RouteId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: RouteKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_routemaster')
+                field: RouteKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: RouteDesc
+        data_type: string
+      - name: TransitDur
+        data_type: long
+      - name: TravelDur
+        data_type: long
+      - name: Distance
+        data_type: decimal(18,3)
+      - name: ShippingType
+        data_type: string
+      - name: VendorAccountKey
+        data_type: string
+      - name: AllowedWeight
+        data_type: decimal(18,3)
+      - name: AllowedWeightUnit
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_dRoute_v1
+
+  - name: g_sap_shipment
+    latest_version: 1
+    access: protected
+    description: Shipment dimension for completed shipments from SAP ECC (VTTK). Filtered by ShipmentEndStatus = X.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: ShipmentId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: ShipmentKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_shipmentheader')
+                field: ShipmentKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: RecordCreateDate
+        data_type: date
+      - name: RecordChangeDate
+        data_type: date
+      - name: ShipmentCompletionType
+        data_type: string
+      - name: ShipmentEndStatus
+        data_type: string
+      - name: ShipmentType
+        data_type: string
+      - name: ShipmentTypeDesc
+        data_type: string
+      - name: ShipmentRoute
+        data_type: string
+      - name: TruckNumber
+        data_type: string
+      - name: ShippingType
+        data_type: string
+      - name: ShippingTypeDesc
+        data_type: string
+      - name: VendorAccountKey
+        data_type: string
+      - name: TripStartDate
+        data_type: date
+      - name: TripEndDate
+        data_type: date
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_dShipment_v1
+
+  - name: g_sap_salesorder
+    latest_version: 1
+    access: protected
+    description: Sales Order dimension for completed orders from SAP ECC (VBAK). Filtered by ProcessingStatus = C from VBUK.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: SalesOrderId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: SalesOrderKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_salesorder')
+                field: SalesOrderKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: CustKey
+        data_type: bigint
+      - name: CustomerIX
+        data_type: int
+      - name: SORGKey
+        data_type: bigint
+      - name: SalesOrderDate
+        data_type: date
+      - name: OrderDescription
+        data_type: string
+      - name: MaterialAvailabilityDate
+        data_type: date
+      - name: CreatedDate
+        data_type: date
+      - name: RequestedDeliveryDate
+        data_type: date
+      - name: SalesOrderType
+        data_type: string
+      - name: ShippingConditions
+        data_type: string
+      - name: ReferenceDocumentNumber
+        data_type: string
+      - name: PurchaseOrderNumber
+        data_type: string
+      - name: ReferenceDocumentCategory
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_dSalesOrder_v1
+
+  - name: g_sap_salesorderlocation
+    latest_version: 1
+    access: protected
+    description: Sales order customer delivery location dimension. Resolves Ship-To (WE) partner address from VBPA via ADRC with country geography from edp_masterdata.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: SalesOrderLocationId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: AddressKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_address')
+                field: AddressKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: Name
+        data_type: string
+      - name: City
+        data_type: string
+      - name: PostalCode
+        data_type: string
+      - name: State
+        data_type: string
+      - name: CountryKey
+        data_type: string
+      - name: Country
+        data_type: string
+      - name: SubHub
+        data_type: string
+      - name: Hub
+        data_type: string
+      - name: Region
+        data_type: string
+      - name: SuperRegion
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_dSalesOrderLocation_v1
+
+  - name: g_sap_salesorders
+    latest_version: 1
+    access: protected
+    description: Sales Order fact table. 1:1 grain with DimSalesOrder. Aggregates OTD/IF/OTIF indicators from fDeliveryDetails at order level. Includes Ship-To location via VBPA.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: SalesOrderFactId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: SalesOrderKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('g_sap_salesorder')
+                field: SalesOrderKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: CustKey
+        data_type: bigint
+      - name: CustomerIX
+        data_type: int
+      - name: OrderDateKey
+        data_type: int
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('edp_masterdata', 'g_md_date')
+                field: DateKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: ShipToAddressKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('g_sap_salesorderlocation')
+                field: AddressKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: TotalItems
+        data_type: int
+      - name: ItemsDeliveredOnTime
+        data_type: int
+      - name: ItemsDeliveredInFull
+        data_type: int
+      - name: SOOTDIndicator
+        data_type: int
+      - name: SOInFullIndicator
+        data_type: int
+      - name: OTIFIndicator
+        data_type: int
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_fSalesOrders_v1
+
+  - name: g_sap_shipmentlocation
+    latest_version: 1
+    access: protected
+    description: Shipment location dimension enriching Shipping Points with address data via SAP hierarchy (TVSTT -> TVSWZ -> T001W -> ADRC) and country geography from edp_masterdata.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: LocationId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: LocationKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_shippingpointdesc')
+                field: ShippingPointKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: LocationName
+        data_type: string
+      - name: City
+        data_type: string
+      - name: PostalCode
+        data_type: string
+      - name: State
+        data_type: string
+      - name: CountryKey
+        data_type: string
+      - name: Country
+        data_type: string
+      - name: SubHub
+        data_type: string
+      - name: Hub
+        data_type: string
+      - name: Region
+        data_type: string
+      - name: SuperRegion
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_dShipmentLocation_v1
+
+  - name: g_sap_deliverydetails
+    latest_version: 1
+    access: protected
+    description: Delivery detail table joining delivery header (LIKP), delivery items (LIPS), and schedule lines (VBEP) with item-level OTD/IF/OTIF calculations.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: DeliveryDetailId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: DeliveryKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_deliveryheader')
+                field: DeliveryKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: DeliveryItemKey
+        data_type: string
+      - name: SalesOrderKey
+        data_type: string
+      - name: SoldToCustomerKey
+        data_type: bigint
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('edp_masterdata', 'g_sap_customer')
+                field: CustKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: ShipToCustomerKey
+        data_type: bigint
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('edp_masterdata', 'g_sap_customer')
+                field: CustKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: MaterialKey
+        data_type: string
+      - name: MaterialIX
+        data_type: int
+      - name: PlantKey
+        data_type: string
+      - name: DeliveryDate
+        data_type: date
+      - name: ActualGoodsMovementDate
+        data_type: date
+      - name: OrderedQty
+        data_type: double
+      - name: ScheduledQty
+        data_type: double
+      - name: ActualDeliveredQty
+        data_type: double
+      - name: ItemLevelOTD
+        data_type: int
+      - name: ItemLevelIF
+        data_type: int
+      - name: ItemLevelOTIF
+        data_type: int
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_fDeliveryDetails_v1
+
+  - name: g_sap_trucktype
+    latest_version: 1
+    access: protected
+    description: "Container/truck type dimension with capacity parameters for fill rate KPIs. 8 types including T0 (Not Assigned) and 7 intermodal containers (20ft/40ft). Source is custom seed data (not SAP). VSART mapping in FactShipment: 01 Truck=T3, 04 Sea=T2, Air=T0."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: TruckTypeId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null
+      - name: TruckTypeKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: TruckTypeDesc
+        data_type: string
+      - name: MaxVolume
+        data_type: decimal(18,3)
+      - name: VolumeUnit
+        data_type: string
+      - name: MaxWeight
+        data_type: decimal(18,3)
+      - name: WeightUnit
+        data_type: string
+      - name: MaxPallets
+        data_type: int
+      - name: MaxPalletsISO
+        data_type: int
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_dTruckType_v1
+
+  - name: g_sap_destinationaddress
+    latest_version: 1
+    access: protected
+    description: Destination address dimension for shipments. Grain is unique ADRC address (VTTS.ADRNZ from last shipment stage). Enriched with country geography from edp_masterdata.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: DestinationAddressId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: AddressKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_address')
+                field: AddressKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: Name
+        data_type: string
+      - name: City
+        data_type: string
+      - name: PostalCode
+        data_type: string
+      - name: State
+        data_type: string
+      - name: CountryKey
+        data_type: string
+      - name: Country
+        data_type: string
+      - name: SubHub
+        data_type: string
+      - name: Hub
+        data_type: string
+      - name: Region
+        data_type: string
+      - name: SuperRegion
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_dDestinationAddress_v1
+
+  - name: g_sap_shipments
+    latest_version: 1
+    access: protected
+    description: Shipment fact table with fill rate KPIs per completed shipment (ShipmentEndStatus = X). Aggregates delivery volumes and weights via VTTP bridge. Calculates volume, weight, and vehicle fill rates against truck type capacity.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: ShipmentId
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: ShipmentKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_shipmentheader')
+                field: ShipmentKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: TruckTypeKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('g_sap_trucktype')
+                field: TruckTypeKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: VendorAccountKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('g_sap_transporter')
+                field: VendorAccountKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: OriginLocationKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('g_sap_shipmentlocation')
+                field: LocationKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: DestinationAddressKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('g_sap_destinationaddress')
+                field: AddressKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: RouteKey
+        data_type: string
+      - name: TripStartDate
+        data_type: date
+      - name: ActualShipmentEndDate
+        data_type: date
+      - name: TotalVolume
+        data_type: decimal(18,3)
+      - name: VolumeUnit
+        data_type: string
+      - name: TotalWeight
+        data_type: decimal(18,3)
+      - name: WeightUnit
+        data_type: string
+      - name: VolumeFillRate
+        data_type: decimal(18,2)
+      - name: WeightFillRate
+        data_type: decimal(18,2)
+      - name: VehicleFillRate
+        data_type: decimal(18,2)
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    versions:
+      - v: 1
+        config:
+          alias: Logistics_fShipments_v1

@@ -1,0 +1,919 @@
+version: 2
+
+models:
+  - name: s_sapecc_salesorder
+    latest_version: 1
+    access: protected
+    description: SAP ECC Sales Order Header data (VBAK)
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: SalesOrderKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: CustKey
+        data_type: bigint
+      - name: SORGKey
+        data_type: bigint
+      - name: SalesOrderDate
+        data_type: date
+      - name: OrderDescription
+        data_type: string
+      - name: MaterialAvailabilityDate
+        data_type: date
+      - name: CreatedDate
+        data_type: date
+      - name: RequestedDeliveryDate
+        data_type: date
+      - name: SalesOrderType
+        data_type: string
+      - name: ShippingConditions
+        data_type: string
+      - name: ReferenceDocumentNumber
+        data_type: string
+      - name: PurchaseOrderNumber
+        data_type: string
+      - name: ReferenceDocumentCategory
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_salesorder_v1
+
+  - name: s_sapecc_salesorderitem
+    latest_version: 1
+    access: protected
+    description: SAP ECC Sales Order Item data (VBAP)
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - SalesOrderKey
+            - SalesOrderItemKey
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: SalesOrderKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_salesorder')
+                field: SalesOrderKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: MaterialKey
+        data_type: string
+      - name: PlantKey
+        data_type: string
+      - name: SalesOrderItemKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: NetPrice
+        data_type: double
+      - name: CustomerDeliveryPriority
+        data_type: int
+      - name: CumulativeOrderSalesUnitQty
+        data_type: decimal(15,3)
+      - name: StorageLocationKey
+        data_type: string
+      - name: OrderedQty
+        data_type: double
+      - name: ConfirmedQty
+        data_type: double
+      - name: ShippingPointPlantKey
+        data_type: string
+      - name: RejectionReason
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_salesorderitem_v1
+
+  - name: s_sapecc_salesorderscheduleline
+    latest_version: 1
+    access: protected
+    description: SAP ECC Sales Order Schedule Line data (VBEP)
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - SalesOrderKey
+            - SalesOrderItemKey
+            - ScheduledLine
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: SalesOrderKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_salesorder')
+                field: SalesOrderKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: SalesOrderItemKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: ScheduledLine
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: LoadingDate
+        data_type: date
+      - name: ConfirmedDeliveryDateTime
+        data_type: timestamp
+      - name: ConfirmedQty
+        data_type: double
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_salesorderscheduleline_v1
+
+  - name: s_sapecc_deliveryheader
+    latest_version: 1
+    access: protected
+    description: SAP ECC Delivery Header data (LIKP)
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: DeliveryKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: VendorAccountKey
+        data_type: string
+      - name: RecordCreateDate
+        data_type: date
+      - name: SORGKey
+        data_type: string
+      - name: DeliveryTypeKey
+        data_type: string
+      - name: LoadingDate
+        data_type: date
+      - name: DeliveryDate
+        data_type: date
+      - name: PickingDate
+        data_type: date
+      - name: IncoTerms1
+        data_type: string
+      - name: IncoTerms2
+        data_type: string
+      - name: ExportIndicator
+        data_type: string
+      - name: Route
+        data_type: string
+      - name: ShipToCustomerKey
+        data_type: bigint
+      - name: SoldToCustomerKey
+        data_type: bigint
+      - name: Volume
+        data_type: decimal(18,3)
+      - name: VolumeUnit
+        data_type: string
+      - name: GrossWeight
+        data_type: decimal(18,3)
+      - name: WeightUnit
+        data_type: string
+      - name: PurchaseOrderReferenceKey
+        data_type: string
+      - name: ActualGoodsMovementDate
+        data_type: date
+      - name: ActualDeliveryDateTime
+        data_type: timestamp
+      - name: ReceivingPoint
+        data_type: string
+      - name: BillOfLading
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_deliveryheader_v1
+
+  - name: s_sapecc_deliveryitem
+    latest_version: 1
+    access: protected
+    description: SAP ECC Delivery Item data (LIPS)
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - DeliveryKey
+            - DeliveryItemKey
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: MaterialKey
+        data_type: string
+      - name: RecordCreateDate
+        data_type: date
+      - name: DeliveryKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_deliveryheader')
+                field: DeliveryKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: PlantKey
+        data_type: string
+      - name: StorageLocationKey
+        data_type: string
+      - name: ReferenceDocumentNumber
+        data_type: string
+      - name: ReferenceItemNumber
+        data_type: string
+      - name: ActualDeliveredQty
+        data_type: double
+      - name: DeliveryItemKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: MaterialTypeKey
+        data_type: string
+      - name: MaterialGroup
+        data_type: string
+      - name: LotKey
+        data_type: string
+      - name: GrossWeight
+        data_type: decimal(18,3)
+      - name: GrossWeightUnit
+        data_type: string
+      - name: Volume
+        data_type: decimal(18,3)
+      - name: GrossVolumeUnit
+        data_type: string
+      - name: PurchaseOrderKey
+        data_type: string
+      - name: SalesOrderKey
+        data_type: string
+      - name: ItemCategoryKey
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_deliveryitem_v1
+
+  - name: s_sapecc_shipmentheader
+    latest_version: 1
+    access: protected
+    description: SAP ECC Shipment Header data (VTTK)
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: ShipmentKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: RecordCreateDate
+        data_type: date
+      - name: RecordChangeDate
+        data_type: date
+      - name: ShipmentCompletionType
+        data_type: string
+      - name: ShipmentEndStatus
+        data_type: string
+      - name: ShipmentType
+        data_type: string
+      - name: ShipmentTypeDesc
+        data_type: string
+      - name: ShipmentRoute
+        data_type: string
+      - name: TruckNumber
+        data_type: string
+      - name: ShippingType
+        data_type: string
+      - name: ShippingTypeDesc
+        data_type: string
+      - name: VendorAccountKey
+        data_type: string
+      - name: TripStartDate
+        data_type: date
+      - name: TripEndDate
+        data_type: date
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_shipmentheader_v1
+
+  - name: s_sapecc_shipmentitem
+    latest_version: 1
+    access: protected
+    description: SAP ECC Shipment Item data (VTTP)
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - ShipmentKey
+            - ShipmentItemKey
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: ShipmentKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_shipmentheader')
+                field: ShipmentKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: ShipmentItemKey
+        data_type: int
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: DeliveryKey
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_deliveryheader')
+                field: DeliveryKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: RecordCreateDate
+        data_type: date
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_shipmentitem_v1
+
+  - name: s_sapecc_vendormaster
+    latest_version: 1
+    access: protected
+    description: SAP ECC Vendor Master data (LFA1)
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: VendorAccountKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: AccountGroupKey
+        data_type: string
+      - name: VendorName
+        data_type: string
+      - name: AddressKey
+        data_type: string
+      - name: City
+        data_type: string
+      - name: Street
+        data_type: string
+      - name: PostalCode
+        data_type: string
+      - name: CountryKey
+        data_type: string
+      - name: LanguageKey
+        data_type: string
+      - name: IndustryKey
+        data_type: string
+      - name: ServiceTypeGroup
+        data_type: string
+      - name: RecordCreateDate
+        data_type: date
+      - name: DeletionFlag
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_vendormaster_v1
+
+  - name: s_sapecc_routemaster
+    latest_version: 1
+    access: protected
+    description: SAP ECC Route Master data (TVRO)
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: RouteKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: TransitDur
+        data_type: long
+      - name: TravelDur
+        data_type: long
+      - name: Distance
+        data_type: decimal(18,3)
+      - name: RouteDesc
+        data_type: string
+      - name: ShippingType
+        data_type: string
+      - name: VendorAccountKey
+        data_type: string
+      - name: AllowedWeight
+        data_type: decimal(18,3)
+      - name: AllowedWeightUnit
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_routemaster_v1
+
+  - name: s_sapecc_shippingpointdesc
+    latest_version: 1
+    access: protected
+    description: SAP ECC Shipping Point Description data (TVSTT)
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - LanguageKey
+            - ShippingPointKey
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: LanguageKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: ShippingPointKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: ShippingPointDesc
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_shippingpointdesc_v1
+
+  - name: s_sapecc_shipmentstage
+    latest_version: 1
+    access: protected
+    description: SAP ECC Shipment Stage data (VTTS)
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - ShipmentKey
+            - StageKey
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: ShipmentKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_shipmentheader')
+                field: ShipmentKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: StageKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: StageType
+        data_type: string
+      - name: StageSequence
+        data_type: string
+      - name: Route
+        data_type: string
+      - name: ShippingType
+        data_type: string
+      - name: PlannedDepartureDate
+        data_type: date
+      - name: PlannedDepartureTime
+        data_type: string
+      - name: ActualDepartureDate
+        data_type: date
+      - name: ActualDepartureTime
+        data_type: string
+      - name: PlannedArrivalDate
+        data_type: date
+      - name: PlannedArrivalTime
+        data_type: string
+      - name: ActualArrivalDate
+        data_type: date
+      - name: ActualArrivalTime
+        data_type: string
+      - name: VendorAccountKey
+        data_type: string
+      - name: Distance
+        data_type: decimal(18,3)
+      - name: TravelDur
+        data_type: long
+      - name: DepartureShippingPoint
+        data_type: string
+      - name: ArrivalShippingPoint
+        data_type: string
+      - name: ArrivalAddressKey
+        data_type: string
+      - name: RecordCreateDate
+        data_type: date
+      - name: RecordChangeDate
+        data_type: date
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_shipmentstage_v1
+
+  - name: s_sapecc_salesorderstatus
+    latest_version: 1
+    access: protected
+    description: SAP ECC Sales Document Status Header data (VBUK). Corresponds to s_sapecc_salesstatus in edp_supplychain (access protected). Can be replaced with cross-project ref when access is granted.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: SalesDocumentKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: ProcessingStatus
+        data_type: string
+        data_tests:
+          - accepted_values:
+              values: ['A', 'B', 'C']
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_salesorderstatus_v1
+
+  - name: s_sapecc_salesorderparties
+    latest_version: 1
+    access: protected
+    description: SAP ECC Sales Document Partner data (VBPA). Header-level partners only (POSNR = 000000). Contains Sold-To (AG), Ship-To (WE), Bill-To (RE), and Payer (RG) partner functions per sales order.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - SalesOrderKey
+            - PartnerFunction
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: SalesOrderKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_salesorder')
+                field: SalesOrderKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: PartnerFunction
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: PartnerCustomerKey
+        data_type: bigint
+      - name: PartnerAddressKey
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_salesorderparties_v1
+
+  - name: s_sapecc_address
+    latest_version: 1
+    access: protected
+    description: SAP ECC Address Master data (ADRC)
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - AddressKey
+            - ValidFromDate
+            - VersionIDForInternationalAddresses
+            - ValidToDate
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: AddressKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: ValidFromDate
+        data_type: date
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: VersionIDForInternationalAddresses
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: ValidToDate
+        data_type: date
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: Name
+        data_type: string
+      - name: Name2
+        data_type: string
+      - name: Name3
+        data_type: string
+      - name: Name4
+        data_type: string
+      - name: PostalCode
+        data_type: string
+      - name: City
+        data_type: string
+      - name: Street
+        data_type: string
+      - name: HouseNumber
+        data_type: string
+      - name: CountryKey
+        data_type: string
+      - name: State
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_address_v1
+
+  - name: s_sapecc_shippingpointplant
+    latest_version: 1
+    access: protected
+    description: SAP ECC Shipping Point to Plant assignment (TVSWZ)
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - ShippingPointKey
+            - PlantKey
+          config:
+            where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+    columns:
+      - name: ShippingPointKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_shippingpointdesc')
+                field: ShippingPointKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: PlantKey
+        data_type: string
+        data_tests:
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+          - relationships:
+              arguments:
+                to: ref('s_sapecc_plantmaster')
+                field: PlantKey
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+                severity: warn
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_shippingpointplant_v1
+
+  - name: s_sapecc_plantmaster
+    latest_version: 1
+    access: protected
+    description: SAP ECC Plant Master data (T001W)
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: PlantKey
+        data_type: string
+        data_tests:
+          - unique
+          - not_null:
+              config:
+                where: "__UpdateTimestamp > date_add(current_timestamp(), -3)"
+      - name: PlantName
+        data_type: string
+      - name: AddressKey
+        data_type: string
+      - name: __CreateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: __UpdateTimestamp
+        data_type: timestamp
+        constraints:
+          - type: not_null
+    versions:
+      - v: 1
+        config:
+          alias: logistics_sapecc_plantmaster_v1

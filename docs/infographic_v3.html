@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDP Logistics Domain - Complete Data Architecture v3</title>
+<style>
+  :root {
+    --bronze: #cd7f32; --bronze-bg: rgba(205,127,50,0.12);
+    --silver: #8a8d93; --silver-bg: rgba(138,141,147,0.12);
+    --gold: #d4a017; --gold-light: #fbbf24; --gold-bg: rgba(212,160,23,0.12);
+    --blue: #2563eb; --blue-light: #60a5fa; --blue-bg: rgba(37,99,235,0.12);
+    --green: #16a34a; --green-light: #4ade80; --green-bg: rgba(22,163,74,0.12);
+    --red: #dc2626; --red-light: #f87171;
+    --purple: #7c3aed; --purple-light: #a78bfa; --purple-bg: rgba(124,58,237,0.12);
+    --orange: #ea580c; --orange-light: #fb923c; --orange-bg: rgba(234,88,12,0.12);
+    --cyan: #0ea5e9; --cyan-light: #38bdf8; --cyan-bg: rgba(14,165,233,0.12);
+    --teal: #0d9488; --teal-light: #2dd4bf; --teal-bg: rgba(13,148,136,0.12);
+    --darkest: #020617; --darker: #0f172a; --dark: #1e293b;
+    --gray: #64748b; --gray-light: #94a3b8; --light: #f8fafc;
+    --surface: rgba(255,255,255,0.04); --surface-hover: rgba(255,255,255,0.08);
+    --border: rgba(255,255,255,0.08); --border-hover: rgba(255,255,255,0.18);
+    --glow-gold: 0 0 20px rgba(251,191,36,0.15);
+    --glow-blue: 0 0 20px rgba(96,165,250,0.15);
+    --glow-green: 0 0 20px rgba(74,222,128,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--darkest);
+    color: #e2e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  #particles-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  .page-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, var(--darkest) 0%, var(--dark) 50%, var(--darker) 100%);
+    z-index: -1;
+  }
+
+  .container {
+    max-width: 1440px; margin: 0 auto; padding: 20px 24px;
+    position: relative; z-index: 1;
+  }
+
+  /* ===================== CASCADING ANIMATION ===================== */
+  @keyframes cascadeIn {
+    0% { opacity: 0; transform: translateY(40px) scale(0.97); }
+    60% { opacity: 1; transform: translateY(-4px) scale(1.005); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 8px rgba(251,191,36,0.1); }
+    50% { box-shadow: 0 0 24px rgba(251,191,36,0.25); }
+  }
+
+  @keyframes countUp {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  @keyframes borderGlow {
+    0%, 100% { border-color: rgba(251,191,36,0.15); }
+    50% { border-color: rgba(251,191,36,0.4); }
+  }
+
+  .cascade-section {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  .cascade-section.visible {
+    animation: cascadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .cascade-child {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .cascade-child.visible {
+    animation: cascadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* ===================== HEADER ===================== */
+  .header {
+    text-align: center; padding: 48px 20px 24px;
+    position: relative;
+  }
+
+  .header::after {
+    content: ''; position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%); width: 200px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .header h1 {
+    font-size: 2.8rem; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--gold), #f59e0b, var(--gold-light), #fef3c7, var(--gold));
+    background-size: 200% auto;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+    margin-bottom: 8px;
+  }
+
+  .header .subtitle {
+    font-size: 1rem; color: var(--gray-light); margin-bottom: 6px;
+    font-weight: 400;
+  }
+
+  .header .subtitle-tech {
+    font-size: 0.85rem; color: var(--gray); margin-bottom: 20px;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+
+  .header .badges {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 5px 14px; border-radius: 20px; font-size: 0.78rem;
+    font-weight: 600; transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .badge:hover { transform: scale(1.05); }
+
+  .badge-bronze { background: var(--bronze-bg); color: var(--bronze); border: 1px solid rgba(205,127,50,0.3); }
+  .badge-silver { background: var(--silver-bg); color: var(--silver); border: 1px solid rgba(138,141,147,0.3); }
+  .badge-gold { background: var(--gold-bg); color: var(--gold-light); border: 1px solid rgba(212,160,23,0.3); }
+  .badge-cyan { background: var(--cyan-bg); color: var(--cyan-light); border: 1px solid rgba(14,165,233,0.3); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple-light); border: 1px solid rgba(124,58,237,0.3); }
+  .badge-teal { background: var(--teal-bg); color: var(--teal-light); border: 1px solid rgba(13,148,136,0.3); }
+
+  /* ===================== PROGRESS CARDS ===================== */
+  .progress-grid {
+    display: grid; grid-template-columns: repeat(8, 1fr);
+    gap: 10px; margin: 32px 0;
+  }
+
+  .progress-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px 10px; text-align: center;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+  }
+
+  .progress-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; border-radius: 16px 16px 0 0;
+    transition: height 0.3s;
+  }
+
+  .progress-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--border-hover);
+    background: var(--surface-hover);
+  }
+
+  .progress-card .number {
+    font-size: 2.2rem; font-weight: 800; line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .progress-card .label {
+    font-size: 0.76rem; color: var(--gray); text-transform: uppercase;
+    letter-spacing: 0.5px; font-weight: 600;
+  }
+
+  .progress-card .bar {
+    height: 4px; background: rgba(255,255,255,0.06);
+    border-radius: 3px; margin-top: 10px; overflow: hidden;
+  }
+
+  .progress-card .bar-fill {
+    height: 100%; border-radius: 3px; width: 0;
+    transition: width 2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pc-bronze .number { color: var(--bronze); }
+  .pc-bronze::before { background: var(--bronze); }
+  .pc-bronze .bar-fill { background: linear-gradient(90deg, var(--bronze), #e6a44e); }
+  .pc-bronze:hover { box-shadow: 0 0 24px rgba(205,127,50,0.15); }
+
+  .pc-silver .number { color: var(--silver); }
+  .pc-silver::before { background: var(--silver); }
+  .pc-silver .bar-fill { background: linear-gradient(90deg, var(--silver), #b0b3b8); }
+  .pc-silver:hover { box-shadow: 0 0 24px rgba(138,141,147,0.15); }
+
+  .pc-gold .number { color: var(--gold-light); }
+  .pc-gold::before { background: var(--gold); }
+  .pc-gold .bar-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .pc-gold:hover { box-shadow: var(--glow-gold); }
+
+  .pc-cyan .number { color: var(--cyan-light); }
+  .pc-cyan::before { background: var(--cyan); }
+  .pc-cyan .bar-fill { background: linear-gradient(90deg, var(--cyan), var(--cyan-light)); }
+  .pc-cyan:hover { box-shadow: var(--glow-blue); }
+
+  .pc-green .number { color: var(--green-light); }
+  .pc-green::before { background: var(--green); }
+  .pc-green .bar-fill { background: linear-gradient(90deg, var(--green), var(--green-light)); }
+  .pc-green:hover { box-shadow: var(--glow-green); }
+
+  .pc-purple .number { color: var(--purple-light); }
+  .pc-purple::before { background: var(--purple); }
+  .pc-purple .bar-fill { background: linear-gradient(90deg, var(--purple), var(--purple-light)); }
+  .pc-purple:hover { box-shadow: 0 0 24px rgba(124,58,237,0.15); }
+
+  .pc-orange .number { color: var(--orange-light); }
+  .pc-orange::before { background: var(--orange); }
+  .pc-orange .bar-fill { background: linear-gradient(90deg, var(--orange), var(--orange-light)); }
+  .pc-orange:hover { box-shadow: 0 0 24px rgba(234,88,12,0.15); }
+
+  .pc-teal .number { color: var(--teal-light); }
+  .pc-teal::before { background: var(--teal); }
+  .pc-teal .bar-fill { background: linear-gradient(90deg, var(--teal), var(--teal-light)); }
+  .pc-teal:hover { box-shadow: 0 0 24px rgba(13,148,136,0.15); }
+
+  /* ===================== NAV ===================== */
+  .nav-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(2,6,23,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px; margin: 0 -24px;
+  }
+
+  .nav-inner {
+    max-width: 1440px; margin: 0 auto;
+    display: flex; gap: 0; overflow-x: auto;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .nav-link {
+    padding: 12px 18px; font-size: 0.78rem; font-weight: 600;
+    color: var(--gray); text-decoration: none; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+    cursor: pointer; user-select: none;
+  }
+
+  .nav-link:hover { color: #e2e8f0; }
+  .nav-link.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+  /* ===================== SECTION STYLES ===================== */
+  .section {
+    margin-top: 48px; padding-top: 16px;
+  }
+
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  .section-number {
+    font-size: 0.7rem; font-weight: 800; color: var(--darkest);
+    background: var(--gold); width: 28px; height: 28px;
+    border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 1.5rem; font-weight: 700;
+    padding-left: 14px; border-left: 4px solid var(--gold);
+    color: #f1f5f9; line-height: 1.3;
+  }
+
+  .section-subtitle {
+    color: var(--gray); margin: 4px 0 20px 46px; font-size: 0.88rem;
+  }
+
+  .sub-section-title {
+    font-size: 1.1rem; font-weight: 600; color: var(--gray-light);
+    margin: 28px 0 12px; padding-left: 12px;
+    border-left: 3px solid var(--gray);
+  }
+
+  /* ===================== TABLES ===================== */
+  .table-wrapper {
+    background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 20px;
+  }
+
+  .table-wrapper:hover {
+    border-color: var(--border-hover);
+  }
+
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  thead th {
+    background: rgba(255,255,255,0.04); padding: 12px 14px;
+    text-align: left; font-weight: 700; font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--gray-light); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 2;
+  }
+
+  tbody td {
+    padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: top;
+  }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.04); }
+  tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+  tbody tr:nth-child(even):hover { background: rgba(255,255,255,0.05); }
+
+  .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.8rem; }
+
+  /* Tags */
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 10px;
+    font-size: 0.7rem; font-weight: 600; white-space: nowrap;
+  }
+
+  .tag-orange { background: var(--orange-bg); color: var(--orange-light); border: 1px solid rgba(234,88,12,0.25); }
+  .tag-blue { background: var(--blue-bg); color: var(--blue-light); border: 1px solid rgba(37,99,235,0.25); }
+  .tag-green { background: var(--green-bg); color: var(--green-light); border: 1px solid rgba(22,163,74,0.25); }
+  .tag-purple { background: var(--purple-bg); color: var(--purple-light); border: 1px solid rgba(124,58,237,0.25); }
+  .tag-gold { background: var(--gold-bg); color: var(--gold-light); border: 1px solid rgba(212,160,23,0.25); }
+  .tag-cyan { background: var(--cyan-bg); color: var(--cyan-light); border: 1px solid rgba(14,165,233,0.25); }
+  .tag-red { background: rgba(220,38,38,0.12); color: var(--red-light); border: 1px solid rgba(220,38,38,0.25); }
+  .tag-silver { background: var(--silver-bg); color: var(--silver); border: 1px solid rgba(138,141,147,0.25); }
+
+  /* Info badge */
+  .info-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 10px; font-size: 0.82rem;
+    font-weight: 600; margin-bottom: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+
+  .info-badge .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    animation: glowPulse 2s infinite;
+  }
+
+  /* ===================== CARD GRID ===================== */
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px; transition: all 0.3s;
+    position: relative;
+  }
+
+  .card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-3px);
+    background: var(--surface-hover);
+  }
+
+  .card-number {
+    position: absolute; top: 12px; right: 14px;
+    font-size: 0.68rem; font-weight: 800; color: var(--gray);
+    background: rgba(255,255,255,0.05); padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .card h4 {
+    font-size: 0.92rem; font-weight: 700; color: #f1f5f9;
+    margin-bottom: 6px; padding-right: 40px;
+  }
+
+  .card p {
+    font-size: 0.8rem; color: var(--gray-light); line-height: 1.5;
+  }
+
+  .card .card-tag {
+    margin-top: 10px;
+  }
+
+  /* ===================== BRD ITEMS ===================== */
+  .brd-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px; margin-bottom: 20px;
+  }
+
+  .brd-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 0.82rem; transition: all 0.2s;
+  }
+
+  .brd-item:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+  }
+
+  .brd-icon {
+    width: 26px; height: 26px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; flex-shrink: 0; font-weight: 700;
+  }
+
+  .brd-done { background: var(--green-bg); color: var(--green-light); }
+  .brd-resolved { background: var(--blue-bg); color: var(--blue-light); }
+  .brd-rejected { background: rgba(220,38,38,0.12); color: var(--red-light); }
+
+  .brd-label { flex: 1; color: #e2e8f0; }
+  .brd-status { font-size: 0.7rem; font-weight: 600; }
+
+  /* ===================== FK CARDS ===================== */
+  .fk-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 10px; margin-bottom: 20px;
+  }
+
+  .fk-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px;
+    font-size: 0.8rem; transition: all 0.2s;
+  }
+
+  .fk-card:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+    transform: translateX(4px);
+  }
+
+  .fk-from {
+    font-weight: 700; color: var(--cyan-light); white-space: nowrap;
+    min-width: 100px;
+  }
+
+  .fk-arrow {
+    color: var(--gold); font-size: 1rem; flex-shrink: 0;
+  }
+
+  .fk-to {
+    font-weight: 600; color: var(--green-light); white-space: nowrap;
+  }
+
+  .fk-col {
+    font-family: 'Consolas', monospace; font-size: 0.72rem;
+    color: var(--gray-light); flex: 1; text-align: right;
+  }
+
+  .fk-status {
+    font-size: 0.65rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 6px; white-space: nowrap;
+  }
+
+  .fk-ok { background: var(--green-bg); color: var(--green-light); }
+  .fk-warn { background: var(--orange-bg); color: var(--orange-light); }
+  .fk-cross { background: var(--purple-bg); color: var(--purple-light); }
+
+  /* ===================== REMAINING WORK ===================== */
+  .remaining-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+
+  .remaining-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; transition: all 0.3s;
+    border-left: 4px solid var(--orange);
+  }
+
+  .remaining-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-hover);
+    border-left-color: var(--orange-light);
+  }
+
+  .remaining-card h4 {
+    font-size: 0.95rem; font-weight: 700; color: var(--orange-light);
+    margin-bottom: 6px;
+  }
+
+  .remaining-card p {
+    font-size: 0.8rem; color: var(--gray-light); line-height: 1.5;
+  }
+
+  /* ===================== FOOTER ===================== */
+  .footer {
+    text-align: center; padding: 48px 20px 32px;
+    border-top: 1px solid var(--border); margin-top: 64px;
+    color: var(--gray); font-size: 0.78rem;
+  }
+
+  .footer .footer-brand {
+    font-size: 1rem; font-weight: 700; color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  /* ===================== SCROLLBAR ===================== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+  /* ===================== RESPONSIVE ===================== */
+  /* ===================== SVG DATA MODEL (interactive) ===================== */
+  .svg-container {
+    background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin: 16px 0; overflow: auto;
+    position: relative;
+  }
+  .svg-container svg { display: block; margin: 0 auto; }
+
+  .detail-panel {
+    position: fixed; top: 0; right: -420px; width: 400px; height: 100vh;
+    background: linear-gradient(180deg, #1a2332, #0f172a); border-left: 1px solid var(--border);
+    z-index: 1000; transition: right 0.35s ease; overflow-y: auto; padding: 24px;
+    box-shadow: -8px 0 32px rgba(0,0,0,0.5);
+  }
+  .detail-panel.open { right: 0; }
+  .detail-panel .panel-close {
+    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+    background: rgba(255,255,255,0.1); border: none; color: #e2e8f0; border-radius: 8px;
+    font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .detail-panel .panel-close:hover { background: rgba(255,255,255,0.2); }
+  .detail-panel h3 { font-size: 1.2rem; margin-bottom: 4px; }
+  .detail-panel .panel-badge { font-size: 0.7rem; padding: 3px 10px; border-radius: 10px; font-weight: 700; display: inline-block; margin-bottom: 14px; }
+  .detail-panel .panel-section { margin-bottom: 16px; }
+  .detail-panel .panel-section h4 { font-size: 0.82rem; color: var(--gold-light); margin-bottom: 6px; }
+  .detail-panel .col-row {
+    font-size: 0.78rem; padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; justify-content: space-between; font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .detail-panel .col-row:hover { background: rgba(255,255,255,0.03); }
+  .detail-panel .col-row .col-type { color: var(--gray); }
+  .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 999; display: none; }
+  .overlay.show { display: block; }
+
+  .legend {
+    display: flex; gap: 18px; flex-wrap: wrap; padding: 12px 16px;
+    background: var(--surface); border-radius: 10px; margin: 16px 0; font-size: 0.73rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 14px; height: 3px; border-radius: 2px; }
+  .legend-swatch-dashed { border-top: 2px dashed; width: 14px; height: 0; }
+
+  @media (max-width: 768px) {
+    .header h1 { font-size: 1.8rem; }
+    .progress-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .fk-grid { grid-template-columns: 1fr; }
+    .brd-grid { grid-template-columns: 1fr; }
+    .container { padding: 12px 14px; }
+    .nav-link { padding: 10px 12px; font-size: 0.72rem; }
+    table { font-size: 0.75rem; }
+    thead th, tbody td { padding: 8px 10px; }
+    .svg-data-model svg { min-width: 900px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-bg"></div>
+<canvas id="particles-canvas"></canvas>
+
+<!-- ======================== HEADER ======================== -->
+<div class="container">
+
+  <div class="header cascade-section">
+    <h1>EDP Logistics Domain &mdash; Complete Data Architecture</h1>
+    <div class="subtitle">SAP ECC Shipments &amp; Deliveries | dbt Cloud on Databricks | edp_logistics</div>
+    <div class="subtitle-tech">catalog.logistics_*_v1 &nbsp;|&nbsp; Project ID: 15127</div>
+    <div class="badges">
+      <span class="badge badge-bronze">16 Bronze</span>
+      <span class="badge badge-silver">17 Silver</span>
+      <span class="badge badge-gold">11 Gold (8d + 3f)</span>
+      <span class="badge badge-cyan">5 Cross-Refs</span>
+      <span class="badge badge-purple">31 Design Decisions</span>
+      <span class="badge badge-teal">152 Tests</span>
+    </div>
+  </div>
+
+  <!-- ======================== PROGRESS CARDS ======================== -->
+  <div class="progress-grid cascade-section" id="progress-section">
+    <div class="progress-card pc-bronze cascade-child">
+      <div class="number" data-target="16">0</div>
+      <div class="label">Bronze Sources</div>
+      <div class="bar"><div class="bar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="progress-card pc-silver cascade-child">
+      <div class="number" data-target="17">0</div>
+      <div class="label">Silver Models</div>
+      <div class="bar"><div class="bar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="progress-card pc-gold cascade-child">
+      <div class="number" data-target="11">0</div>
+      <div class="label">Gold Models</div>
+      <div class="bar"><div class="bar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="progress-card pc-cyan cascade-child">
+      <div class="number" data-target="5">0</div>
+      <div class="label">Cross-Ref Links</div>
+      <div class="bar"><div class="bar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="progress-card pc-purple cascade-child">
+      <div class="number" data-target="31">0</div>
+      <div class="label">Design Decisions</div>
+      <div class="bar"><div class="bar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="progress-card pc-green cascade-child">
+      <div class="number" data-target="19">0</div>
+      <div class="label">FK Relationships</div>
+      <div class="bar"><div class="bar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="progress-card pc-teal cascade-child">
+      <div class="number" data-target="152">0</div>
+      <div class="label">Data Quality Tests</div>
+      <div class="bar"><div class="bar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="progress-card pc-orange cascade-child">
+      <div class="number" data-target="3">0</div>
+      <div class="label">Remaining Tasks</div>
+      <div class="bar"><div class="bar-fill" data-width="30%"></div></div>
+    </div>
+  </div>
+
+  <!-- ======================== NAVIGATION ======================== -->
+  <div class="nav-bar">
+    <div class="nav-inner">
+      <a class="nav-link active" data-section="sec-bronze">Bronze Layer</a>
+      <a class="nav-link" data-section="sec-silver">Silver Layer</a>
+      <a class="nav-link" data-section="sec-gold">Gold Layer</a>
+      <a class="nav-link" data-section="sec-datamodel">Data Model</a>
+      <a class="nav-link" data-section="sec-crossref">Cross-Project</a>
+      <a class="nav-link" data-section="sec-fk">FK Relationships</a>
+      <a class="nav-link" data-section="sec-brd">BRD Coverage</a>
+      <a class="nav-link" data-section="sec-dataquality">Data Quality</a>
+      <a class="nav-link" data-section="sec-decisions">Design Decisions</a>
+      <a class="nav-link" data-section="sec-remaining">Remaining Work</a>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 1: BRONZE ======================== -->
+  <div class="section cascade-section" id="sec-bronze">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2 class="section-title">Bronze Layer &mdash; 16 Source Tables</h2>
+    </div>
+    <div class="section-subtitle">Raw ingestion from SAP ECC via Fivetran HVR connectors into Databricks bronze catalog</div>
+
+    <div class="sub-section-title cascade-child">Master Data (6) &mdash; Fivetran connector: edp_masterdata</div>
+    <div class="table-wrapper cascade-child">
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>SAP Table</th>
+            <th>DB Identifier</th>
+            <th>Silver Alias</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">lfa1</td>
+            <td class="mono">LFA1</td>
+            <td class="mono">md_sapecc_lfa1</td>
+            <td>logistics_sapecc_vendormaster_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> logistics-specific vendor/transporter fields</td>
+          </tr>
+          <tr>
+            <td class="mono">tvstt</td>
+            <td class="mono">TVSTT</td>
+            <td class="mono">md_sapecc_tvstt</td>
+            <td>logistics_sapecc_shippingpointdesc_v1</td>
+            <td><span class="tag tag-orange">Logistics-only</span> Added to bronze during project in Fivetran HVR connector</td>
+          </tr>
+          <tr>
+            <td class="mono">tvro</td>
+            <td class="mono">TVRO</td>
+            <td class="mono">md_sapecc_tvro</td>
+            <td>logistics_sapecc_routemaster_v1</td>
+            <td><span class="tag tag-orange">Logistics-only</span> Added to bronze during project in Fivetran HVR connector</td>
+          </tr>
+          <tr>
+            <td class="mono">adrc</td>
+            <td class="mono">ADRC</td>
+            <td class="mono">md_sapecc_adrc</td>
+            <td>logistics_sapecc_address_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_masterdata's s_sapecc_address lacks PostalCode</td>
+          </tr>
+          <tr>
+            <td class="mono">tvswz</td>
+            <td class="mono">TVSWZ</td>
+            <td class="mono">md_sapecc_tvswz</td>
+            <td>logistics_sapecc_shippingpointplant_v1</td>
+            <td><span class="tag tag-orange">Logistics-only</span> Added to bronze during project in Fivetran HVR connector</td>
+          </tr>
+          <tr>
+            <td class="mono">t001w</td>
+            <td class="mono">T001W</td>
+            <td class="mono">md_sapecc_t001w</td>
+            <td>logistics_sapecc_plantmaster_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> logistics needs AddressKey for location chain</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-section-title cascade-child">Transactional (10) &mdash; Fivetran connector: edp_supplychain</div>
+    <div class="table-wrapper cascade-child">
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>SAP Table</th>
+            <th>DB Identifier</th>
+            <th>Silver Alias</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">vttk</td>
+            <td class="mono">VTTK</td>
+            <td class="mono">supplychain_sapecc_vttk</td>
+            <td>logistics_sapecc_shipmentheader_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_supplychain silver is protected</td>
+          </tr>
+          <tr>
+            <td class="mono">vtts</td>
+            <td class="mono">VTTS</td>
+            <td class="mono">supplychain_sapecc_vtts</td>
+            <td>logistics_sapecc_shipmentstage_v1</td>
+            <td><span class="tag tag-orange">Logistics-only</span> Added to bronze during project in Fivetran HVR connector</td>
+          </tr>
+          <tr>
+            <td class="mono">vttp</td>
+            <td class="mono">VTTP</td>
+            <td class="mono">supplychain_sapecc_vttp</td>
+            <td>logistics_sapecc_shipmentitem_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_supplychain silver is protected</td>
+          </tr>
+          <tr>
+            <td class="mono">likp</td>
+            <td class="mono">LIKP</td>
+            <td class="mono">supplychain_sapecc_likp</td>
+            <td>logistics_sapecc_deliveryheader_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_supplychain silver is protected</td>
+          </tr>
+          <tr>
+            <td class="mono">lips</td>
+            <td class="mono">LIPS</td>
+            <td class="mono">supplychain_sapecc_lips</td>
+            <td>logistics_sapecc_deliveryitem_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_supplychain silver is protected</td>
+          </tr>
+          <tr>
+            <td class="mono">vbak</td>
+            <td class="mono">VBAK</td>
+            <td class="mono">supplychain_sapecc_vbak</td>
+            <td>logistics_sapecc_salesorder_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_supplychain silver is protected</td>
+          </tr>
+          <tr>
+            <td class="mono">vbap</td>
+            <td class="mono">VBAP</td>
+            <td class="mono">supplychain_sapecc_vbap</td>
+            <td>logistics_sapecc_salesorderitem_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_supplychain silver is protected</td>
+          </tr>
+          <tr>
+            <td class="mono">vbep</td>
+            <td class="mono">VBEP</td>
+            <td class="mono">supplychain_sapecc_vbep</td>
+            <td>logistics_sapecc_salesorderscheduleline_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_supplychain silver is protected</td>
+          </tr>
+          <tr>
+            <td class="mono">vbpa</td>
+            <td class="mono">VBPA</td>
+            <td class="mono">supplychain_sapecc_vbpa</td>
+            <td>logistics_sapecc_salesorderparties_v1</td>
+            <td><span class="tag tag-orange">Logistics-only</span> Added to bronze during project in Fivetran HVR connector</td>
+          </tr>
+          <tr>
+            <td class="mono">vbuk</td>
+            <td class="mono">VBUK</td>
+            <td class="mono">supplychain_sapecc_vbuk</td>
+            <td>logistics_sapecc_salesorderstatus_v1</td>
+            <td><span class="tag tag-blue">Own silver required</span> edp_supplychain silver is protected</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 2: SILVER ======================== -->
+  <div class="section cascade-section" id="sec-silver">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2 class="section-title">Silver Layer &mdash; 17 Transformed Models</h2>
+    </div>
+    <div class="section-subtitle">Business-ready transformations with contracts, incremental merge, and CamelCase naming</div>
+
+    <div class="info-badge cascade-child">
+      <div class="dot" style="background: var(--green-light);"></div>
+      All models: incremental + merge strategy, contracts enforced
+    </div>
+
+    <div class="table-wrapper cascade-child">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Alias</th>
+            <th>Model</th>
+            <th>SAP Table</th>
+            <th>Unique Key</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>logistics_sapecc_address_v1</td>
+            <td class="mono">s_sapecc_address</td>
+            <td class="mono">ADRC</td>
+            <td class="mono">AddressKey, ValidFromDate, VersionIDForInternationalAddresses, ValidToDate</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>logistics_sapecc_deliveryheader_v1</td>
+            <td class="mono">s_sapecc_deliveryheader</td>
+            <td class="mono">LIKP</td>
+            <td class="mono">DeliveryKey</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>logistics_sapecc_deliveryitem_v1</td>
+            <td class="mono">s_sapecc_deliveryitem</td>
+            <td class="mono">LIPS</td>
+            <td class="mono">DeliveryKey, DeliveryItemKey</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>logistics_sapecc_plantmaster_v1</td>
+            <td class="mono">s_sapecc_plantmaster</td>
+            <td class="mono">T001W</td>
+            <td class="mono">PlantKey</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>logistics_sapecc_routemaster_v1</td>
+            <td class="mono">s_sapecc_routemaster</td>
+            <td class="mono">TVRO</td>
+            <td class="mono">RouteKey</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>logistics_sapecc_salesorder_v1</td>
+            <td class="mono">s_sapecc_salesorder</td>
+            <td class="mono">VBAK</td>
+            <td class="mono">SalesOrderKey</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td>logistics_sapecc_salesorderitem_v1</td>
+            <td class="mono">s_sapecc_salesorderitem</td>
+            <td class="mono">VBAP</td>
+            <td class="mono">SalesOrderKey, SalesOrderItemKey</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td>logistics_sapecc_salesorderparties_v1</td>
+            <td class="mono">s_sapecc_salesorderparties</td>
+            <td class="mono">VBPA</td>
+            <td class="mono">SalesOrderKey, PartnerFunction</td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td>logistics_sapecc_salesorderscheduleline_v1</td>
+            <td class="mono">s_sapecc_salesorderscheduleline</td>
+            <td class="mono">VBEP</td>
+            <td class="mono">SalesOrderKey, SalesOrderItemKey, ScheduledLine</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td>logistics_sapecc_salesorderstatus_v1</td>
+            <td class="mono">s_sapecc_salesorderstatus</td>
+            <td class="mono">VBUK</td>
+            <td class="mono">SalesDocumentKey</td>
+          </tr>
+          <tr>
+            <td>11</td>
+            <td>logistics_sapecc_shipmentheader_v1</td>
+            <td class="mono">s_sapecc_shipmentheader</td>
+            <td class="mono">VTTK</td>
+            <td class="mono">ShipmentKey</td>
+          </tr>
+          <tr>
+            <td>12</td>
+            <td>logistics_sapecc_shipmentitem_v1</td>
+            <td class="mono">s_sapecc_shipmentitem</td>
+            <td class="mono">VTTP</td>
+            <td class="mono">ShipmentKey, ShipmentItemKey</td>
+          </tr>
+          <tr>
+            <td>13</td>
+            <td>logistics_sapecc_shipmentstage_v1</td>
+            <td class="mono">s_sapecc_shipmentstage</td>
+            <td class="mono">VTTS</td>
+            <td class="mono">ShipmentKey, StageKey</td>
+          </tr>
+          <tr>
+            <td>14</td>
+            <td>logistics_sapecc_shippingpointdesc_v1</td>
+            <td class="mono">s_sapecc_shippingpointdesc</td>
+            <td class="mono">TVSTT</td>
+            <td class="mono">LanguageKey, ShippingPointKey</td>
+          </tr>
+          <tr>
+            <td>15</td>
+            <td>logistics_sapecc_shippingpointplant_v1</td>
+            <td class="mono">s_sapecc_shippingpointplant</td>
+            <td class="mono">TVSWZ</td>
+            <td class="mono">ShippingPointKey, PlantKey</td>
+          </tr>
+          <tr>
+            <td>16</td>
+            <td>logistics_sapecc_vendormaster_v1</td>
+            <td class="mono">s_sapecc_vendormaster</td>
+            <td class="mono">LFA1</td>
+            <td class="mono">VendorAccountKey</td>
+          </tr>
+          <tr>
+            <td>17</td>
+            <td>logistics_custom_trucktype_v1</td>
+            <td class="mono">s_custom_trucktype</td>
+            <td>trucktype seed</td>
+            <td class="mono">TruckTypeKey</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 3: GOLD ======================== -->
+  <div class="section cascade-section" id="sec-gold">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2 class="section-title">Gold Layer &mdash; 11 Business Models</h2>
+    </div>
+    <div class="section-subtitle">Star schema with 8 dimensions and 3 fact tables, cross-project enrichment</div>
+
+    <div class="sub-section-title cascade-child">Dimensions (8) &mdash; dSingularName convention</div>
+    <div class="table-wrapper cascade-child">
+      <table>
+        <thead>
+          <tr>
+            <th>Alias</th>
+            <th>Model</th>
+            <th>Unique Key</th>
+            <th>Silver Sources</th>
+            <th>Cross-Project Refs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Logistics_dTransporter_v1</td>
+            <td class="mono">g_sap_transporter</td>
+            <td class="mono">TransporterId</td>
+            <td>s_sapecc_vendormaster</td>
+            <td><span class="tag tag-silver">&mdash;</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_dRoute_v1</td>
+            <td class="mono">g_sap_route</td>
+            <td class="mono">RouteId</td>
+            <td>s_sapecc_routemaster</td>
+            <td><span class="tag tag-silver">&mdash;</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_dShipment_v1</td>
+            <td class="mono">g_sap_shipment</td>
+            <td class="mono">ShipmentId</td>
+            <td>s_sapecc_shipmentheader</td>
+            <td><span class="tag tag-silver">&mdash;</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_dSalesOrder_v1</td>
+            <td class="mono">g_sap_salesorder</td>
+            <td class="mono">SalesOrderId</td>
+            <td>s_sapecc_salesorder, s_sapecc_salesorderstatus</td>
+            <td><span class="tag tag-purple">edp_masterdata.g_sap_customer</span> <span class="mono" style="font-size:0.7rem;">(CustomerIX)</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_dShipmentLocation_v1</td>
+            <td class="mono">g_sap_shipmentlocation</td>
+            <td class="mono">LocationId</td>
+            <td>s_sapecc_shippingpointdesc, s_sapecc_shippingpointplant, s_sapecc_plantmaster, s_sapecc_address</td>
+            <td><span class="tag tag-purple">edp_masterdata.g_md_country</span> <span class="mono" style="font-size:0.7rem;">(geo hierarchy)</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_dSalesOrderLocation_v1</td>
+            <td class="mono">g_sap_salesorderlocation</td>
+            <td class="mono">SalesOrderLocationId</td>
+            <td>s_sapecc_salesorderparties (WE), s_sapecc_address</td>
+            <td><span class="tag tag-purple">edp_masterdata.g_md_country</span> <span class="mono" style="font-size:0.7rem;">(geo hierarchy)</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_dDestinationAddress_v1</td>
+            <td class="mono">g_sap_destinationaddress</td>
+            <td class="mono">DestinationAddressId</td>
+            <td>s_sapecc_shipmentstage (ADRNZ), s_sapecc_address</td>
+            <td><span class="tag tag-purple">edp_masterdata.g_md_country</span> <span class="mono" style="font-size:0.7rem;">(geo hierarchy)</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_dTruckType_v1</td>
+            <td class="mono">g_sap_trucktype</td>
+            <td class="mono">TruckTypeId</td>
+            <td>s_custom_trucktype (seed)</td>
+            <td><span class="tag tag-silver">&mdash;</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-section-title cascade-child">Facts (3) &mdash; fPluralName convention</div>
+    <div class="table-wrapper cascade-child">
+      <table>
+        <thead>
+          <tr>
+            <th>Alias</th>
+            <th>Model</th>
+            <th>Unique Key</th>
+            <th>Sources</th>
+            <th>Cross-Refs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Logistics_fDeliveryDetails_v1</td>
+            <td class="mono">g_sap_deliverydetails</td>
+            <td class="mono">DeliveryDetailId</td>
+            <td>s_sapecc_deliveryitem, s_sapecc_deliveryheader, s_sapecc_salesorderitem, s_sapecc_salesorderscheduleline</td>
+            <td><span class="tag tag-purple">edp_masterdata.g_sap_product</span> <span class="mono" style="font-size:0.7rem;">(MaterialIX)</span>, <span class="tag tag-purple">edp_masterdata.g_sap_customer</span> <span class="mono" style="font-size:0.7rem;">(SoldTo/ShipTo)</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_fShipments_v1</td>
+            <td class="mono">g_sap_shipments</td>
+            <td class="mono">ShipmentFactId</td>
+            <td>s_sapecc_shipmentheader, s_sapecc_shipmentitem, s_sapecc_deliveryheader, s_sapecc_shipmentstage</td>
+            <td><span class="tag tag-gold">g_sap_trucktype</span> <span class="mono" style="font-size:0.7rem;">(TruckTypeKey via VSART)</span></td>
+          </tr>
+          <tr>
+            <td>Logistics_fSalesOrders_v1</td>
+            <td class="mono">g_sap_salesorders</td>
+            <td class="mono">SalesOrderFactId</td>
+            <td>g_sap_salesorder, g_sap_deliverydetails, s_sapecc_salesorderparties (WE)</td>
+            <td><span class="tag tag-purple">edp_masterdata.g_md_date</span> <span class="mono" style="font-size:0.7rem;">(OrderDateKey)</span>, <span class="tag tag-gold">g_sap_salesorderlocation</span> <span class="mono" style="font-size:0.7rem;">(ShipToAddressKey)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 4: DATA MODEL ======================== -->
+  <div class="section cascade-section" id="sec-datamodel">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2 class="section-title">Gold Layer Data Model &mdash; Interactive SVG</h2>
+    </div>
+    <div class="section-subtitle">15 entities: 4 cross-project refs + 8 dimensions + 3 facts with 20 FK relationships. Hover to highlight, click for details.</div>
+
+    <div class="svg-container cascade-child" id="svg-wrapper3">
+      <svg id="dataModelSvg3" viewBox="0 0 1500 1000" width="1500" height="1000" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="dm3dropShadow" x="-10%" y="-10%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.4"/>
+          </filter>
+          <filter id="dm3glowGreen" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#4ade80" flood-opacity="0.5"/>
+          </filter>
+          <filter id="dm3glowOrange" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#fb923c" flood-opacity="0.5"/>
+          </filter>
+          <filter id="dm3glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#38bdf8" flood-opacity="0.5"/>
+          </filter>
+          <marker id="dm3arrowGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4ade80"/>
+          </marker>
+          <marker id="dm3arrowOrange" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#fb923c"/>
+          </marker>
+          <marker id="dm3arrowCyan" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/>
+          </marker>
+          <marker id="dm3arrowGray" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/>
+          </marker>
+          <linearGradient id="dm3gradDim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(22,163,74,0.15)"/>
+            <stop offset="100%" stop-color="rgba(22,163,74,0.03)"/>
+          </linearGradient>
+          <linearGradient id="dm3gradFact" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(234,88,12,0.15)"/>
+            <stop offset="100%" stop-color="rgba(234,88,12,0.03)"/>
+          </linearGradient>
+          <linearGradient id="dm3gradCross" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(14,165,233,0.15)"/>
+            <stop offset="100%" stop-color="rgba(14,165,233,0.03)"/>
+          </linearGradient>
+          <linearGradient id="dm3gradPlanned" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(100,116,139,0.12)"/>
+            <stop offset="100%" stop-color="rgba(100,116,139,0.03)"/>
+          </linearGradient>
+          <filter id="dm3glowGray" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#94a3b8" flood-opacity="0.4"/>
+          </filter>
+        </defs>
+
+        <g id="dm3edges"></g>
+        <g id="dm3nodes"></g>
+
+        <text x="750" y="28" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600" letter-spacing="2">CROSS-PROJECT REFERENCES (edp_masterdata)</text>
+        <text x="750" y="262" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600" letter-spacing="2">LOGISTICS GOLD DIMENSIONS</text>
+        <text x="750" y="722" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600" letter-spacing="2">LOGISTICS GOLD FACTS</text>
+
+      </svg>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch" style="background:#4ade80"></div> Dim-to-Dim FK</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#fb923c"></div> Fact-to-Dim FK</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#38bdf8"></div> Cross-Ref FK</div>
+      <div class="legend-item"><div class="legend-swatch-dashed" style="border-color:#94a3b8"></div> warn severity</div>
+      <div class="legend-item" style="margin-left:20px"><span style="color:var(--green-light);font-weight:700">DIM</span> Dimension</div>
+      <div class="legend-item"><span style="color:var(--orange-light);font-weight:700">FACT</span> Fact table</div>
+      <div class="legend-item"><span style="color:var(--cyan-light);font-weight:700">XREF</span> Cross-project</div>
+    </div>
+  </div>
+
+
+  <!-- ======================== SECTION 5: CROSS-PROJECT ======================== -->
+  <div class="section cascade-section" id="sec-crossref">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2 class="section-title">Cross-Project References &mdash; 5 Links</h2>
+    </div>
+    <div class="section-subtitle">Dependencies on edp_masterdata project via dbt mesh cross-project refs</div>
+
+    <div class="table-wrapper cascade-child">
+      <table>
+        <thead>
+          <tr>
+            <th>Source Project</th>
+            <th>Model</th>
+            <th>Used In</th>
+            <th>Join Key(s)</th>
+            <th>Column(s) Enriched</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-purple">edp_masterdata</span></td>
+            <td class="mono">g_sap_customer</td>
+            <td>g_sap_salesorder</td>
+            <td class="mono">CustKey + SORGKey</td>
+            <td class="mono">CustomerIX</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-purple">edp_masterdata</span></td>
+            <td class="mono">g_sap_product</td>
+            <td>g_sap_deliverydetails</td>
+            <td class="mono">MaterialKey</td>
+            <td class="mono">MaterialIX</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-purple">edp_masterdata</span></td>
+            <td class="mono">g_md_country</td>
+            <td>g_sap_shipmentlocation, g_sap_salesorderlocation, g_sap_destinationaddress</td>
+            <td class="mono">CountryKey = CountryCodeISO2</td>
+            <td class="mono">Country, SubHub, Hub, Region, SuperRegion</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-purple">edp_masterdata</span></td>
+            <td class="mono">g_sap_customer</td>
+            <td>g_sap_deliverydetails</td>
+            <td class="mono">SoldToCustomerKey, ShipToCustomerKey</td>
+            <td>FK to CustKey <span class="tag tag-orange" style="font-size:0.65rem;">warn</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-purple">edp_masterdata</span></td>
+            <td class="mono">g_md_date</td>
+            <td>g_sap_salesorders</td>
+            <td class="mono">OrderDateKey = DateKey</td>
+            <td>relationships test only</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 6: FK RELATIONSHIPS ======================== -->
+  <div class="section cascade-section" id="sec-fk">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2 class="section-title">FK Relationships &mdash; 19 Links</h2>
+    </div>
+    <div class="section-subtitle">Foreign key relationships between gold models with referential integrity tests</div>
+
+    <div class="fk-grid">
+      <!-- 1 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">dShipment</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dTransporter</span>
+        <span class="fk-col">VendorAccountKey</span>
+        <span class="fk-status fk-ok">OK</span>
+      </div>
+      <!-- 2 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">dShipment</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dRoute</span>
+        <span class="fk-col">ShipmentRoute</span>
+        <span class="fk-status fk-ok">OK</span>
+      </div>
+      <!-- 3 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">dRoute</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dTransporter</span>
+        <span class="fk-col">VendorAccountKey (mostly NULL)</span>
+        <span class="fk-status fk-warn">WARN</span>
+      </div>
+      <!-- 4 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">dSalesOrder</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">g_sap_customer</span>
+        <span class="fk-col">CustKey + SORGKey</span>
+        <span class="fk-status fk-cross">CROSS-REF</span>
+      </div>
+      <!-- 5 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">dShipmentLocation</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">g_md_country</span>
+        <span class="fk-col">CountryKey</span>
+        <span class="fk-status fk-cross">CROSS-REF</span>
+      </div>
+      <!-- 6 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">dSalesOrderLocation</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">g_md_country</span>
+        <span class="fk-col">CountryKey</span>
+        <span class="fk-status fk-cross">CROSS-REF</span>
+      </div>
+      <!-- 7 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">dDestinationAddress</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">g_md_country</span>
+        <span class="fk-col">CountryKey</span>
+        <span class="fk-status fk-cross">CROSS-REF</span>
+      </div>
+      <!-- 8 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fDeliveryDetails</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dSalesOrder</span>
+        <span class="fk-col">SalesOrderKey</span>
+        <span class="fk-status fk-ok">OK</span>
+      </div>
+      <!-- 9 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fDeliveryDetails</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">g_sap_customer</span>
+        <span class="fk-col">SoldToCustomerKey</span>
+        <span class="fk-status fk-warn">WARN</span>
+      </div>
+      <!-- 10 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fDeliveryDetails</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">g_sap_customer</span>
+        <span class="fk-col">ShipToCustomerKey</span>
+        <span class="fk-status fk-warn">WARN</span>
+      </div>
+      <!-- 11 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fDeliveryDetails</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">g_sap_product</span>
+        <span class="fk-col">MaterialKey</span>
+        <span class="fk-status fk-cross">CROSS-REF</span>
+      </div>
+      <!-- 12 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fShipments</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dShipment</span>
+        <span class="fk-col">ShipmentKey</span>
+        <span class="fk-status fk-ok">OK</span>
+      </div>
+      <!-- 13 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fShipments</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dTruckType</span>
+        <span class="fk-col">TruckTypeKey (VSART mapping)</span>
+        <span class="fk-status fk-ok">OK</span>
+      </div>
+      <!-- 14 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fShipments</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dTransporter</span>
+        <span class="fk-col">VendorAccountKey</span>
+        <span class="fk-status fk-warn">WARN</span>
+      </div>
+      <!-- 15 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fShipments</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dRoute</span>
+        <span class="fk-col">RouteKey</span>
+        <span class="fk-status fk-ok">OK</span>
+      </div>
+      <!-- 16 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fShipments</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dShipmentLocation</span>
+        <span class="fk-col">OriginLocationKey</span>
+        <span class="fk-status fk-warn">WARN</span>
+      </div>
+      <!-- 17 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fShipments</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dDestinationAddress</span>
+        <span class="fk-col">DestinationAddressKey</span>
+        <span class="fk-status fk-warn">WARN</span>
+      </div>
+      <!-- 18 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fSalesOrders</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dSalesOrder</span>
+        <span class="fk-col">SalesOrderKey</span>
+        <span class="fk-status fk-ok">OK</span>
+      </div>
+      <!-- 19 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fSalesOrders</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">g_md_date</span>
+        <span class="fk-col">OrderDateKey</span>
+        <span class="fk-status fk-warn">WARN</span>
+      </div>
+      <!-- 20 -->
+      <div class="fk-card cascade-child">
+        <span class="fk-from">fSalesOrders</span>
+        <span class="fk-arrow">&rarr;</span>
+        <span class="fk-to">dSalesOrderLocation</span>
+        <span class="fk-col">ShipToAddressKey</span>
+        <span class="fk-status fk-warn">WARN</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px;" class="cascade-child">
+      <div class="info-badge"><div class="dot" style="background: var(--green-light);"></div> OK &mdash; strict referential integrity</div>
+      <div class="info-badge"><div class="dot" style="background: var(--orange-light);"></div> WARN &mdash; severity: warn (allows NULL / partial match)</div>
+      <div class="info-badge"><div class="dot" style="background: var(--purple-light);"></div> CROSS-REF &mdash; cross-project relationship</div>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 7: BRD ======================== -->
+  <div class="section cascade-section" id="sec-brd">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2 class="section-title">BRD Coverage &mdash; 25 Requirements</h2>
+    </div>
+    <div class="section-subtitle">Business Requirements Document tracking for Silver and Gold layers</div>
+
+    <div class="sub-section-title cascade-child">Silver Layer BRD (12 items)</div>
+    <div class="brd-grid cascade-child">
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">ShipmentHeader</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">ShipmentItem</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DeliveryHeader</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DeliveryItems</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">SalesOrder</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">SalesOrderItems</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">SalesOrderItemScheduleLineData</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">SalesOrderParties</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DeliveryDetails</span>
+        <span class="brd-status tag tag-green">Done &mdash; promoted to Gold</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-resolved">&#8594;</div>
+        <span class="brd-label">CustomerMaster</span>
+        <span class="brd-status tag tag-blue">Resolved: cross-ref</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-resolved">&#8594;</div>
+        <span class="brd-label">ItemMaster</span>
+        <span class="brd-status tag tag-blue">Resolved: cross-ref</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-rejected">&#10007;</div>
+        <span class="brd-label">TruckNoLookup</span>
+        <span class="brd-status tag tag-red">Rejected: 0.8%</span>
+      </div>
+    </div>
+
+    <div class="sub-section-title cascade-child">Gold Layer BRD (13 items)</div>
+    <div class="brd-grid cascade-child">
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DimTransporter</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DimLocation Delivery</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DimLocation Sales Order</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DimRoute</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DimShipment</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DimTruckType</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DimSalesOrder</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-resolved">&#8594;</div>
+        <span class="brd-label">DimDate</span>
+        <span class="brd-status tag tag-blue">Resolved: cross-ref</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-resolved">&#8594;</div>
+        <span class="brd-label">DimCustomer</span>
+        <span class="brd-status tag tag-blue">Resolved: cross-ref</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">DimDestinationAddress</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">FactShipment</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">FactSalesOrder</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+      <div class="brd-item">
+        <div class="brd-icon brd-done">&#10003;</div>
+        <span class="brd-label">fDeliveryDetails</span>
+        <span class="brd-status tag tag-green">Done</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 8: DATA QUALITY ======================== -->
+  <div class="section cascade-section" id="sec-dataquality">
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <h2 class="section-title">Data Quality &mdash; 152 Tests</h2>
+    </div>
+    <div class="section-subtitle">dbt test coverage across all layers: sources, silver, and gold models</div>
+
+    <div class="sub-section-title cascade-child">Test Distribution by Layer</div>
+    <div class="table-wrapper cascade-child">
+      <table>
+        <thead>
+          <tr>
+            <th>Test Type</th>
+            <th style="text-align:center">Bronze Sources</th>
+            <th style="text-align:center">Silver Models</th>
+            <th style="text-align:center">Custom Models</th>
+            <th style="text-align:center">Gold Models</th>
+            <th style="text-align:center;color:var(--gold-light)">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-blue">unique</span></td>
+            <td style="text-align:center">7</td>
+            <td style="text-align:center">7</td>
+            <td style="text-align:center">1</td>
+            <td style="text-align:center">12</td>
+            <td style="text-align:center;font-weight:700;color:var(--gold-light)">27</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-orange">not_null</span></td>
+            <td style="text-align:center">26</td>
+            <td style="text-align:center">28</td>
+            <td style="text-align:center">1</td>
+            <td style="text-align:center">36</td>
+            <td style="text-align:center;font-weight:700;color:var(--gold-light)">91</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-purple">relationships</span></td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center">9</td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center">18</td>
+            <td style="text-align:center;font-weight:700;color:var(--gold-light)">27</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-green">accepted_values</span></td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center">1</td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center;font-weight:700;color:var(--gold-light)">1</td>
+          </tr>
+          <tr>
+            <td><span class="tag" style="background:rgba(14,165,233,0.15);color:var(--cyan-light);border:1px solid rgba(14,165,233,0.3)">unique_combination</span></td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center">5</td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center;font-weight:700;color:var(--gold-light)">5</td>
+          </tr>
+          <tr>
+            <td><span class="tag" style="background:rgba(220,38,38,0.15);color:var(--red-light);border:1px solid rgba(220,38,38,0.3)">source_freshness</span></td>
+            <td style="text-align:center">1</td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center">0</td>
+            <td style="text-align:center;font-weight:700;color:var(--gold-light)">1</td>
+          </tr>
+          <tr style="border-top:2px solid var(--border)">
+            <td style="font-weight:700;color:#e2e8f0">TOTAL</td>
+            <td style="text-align:center;font-weight:700">34</td>
+            <td style="text-align:center;font-weight:700">50</td>
+            <td style="text-align:center;font-weight:700">2</td>
+            <td style="text-align:center;font-weight:700">66</td>
+            <td style="text-align:center;font-weight:800;color:var(--gold-light);font-size:1.1rem">152</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-section-title cascade-child" style="margin-top:24px">Test Examples by Type</div>
+    <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));">
+
+      <div class="card cascade-child" style="border-left: 3px solid var(--blue-light);">
+        <h4 style="color:var(--blue-light);margin-bottom:8px">unique</h4>
+        <div style="font-size:0.72rem;color:var(--gray-light);margin-bottom:6px">Bronze: sapecc.lfa1.LIFNR</div>
+        <pre style="background:rgba(0,0,0,0.3);border-radius:8px;padding:12px;font-size:0.72rem;color:#e2e8f0;overflow-x:auto;font-family:'Consolas',monospace;line-height:1.7">columns:
+  - name: LIFNR
+    description: Vendor account number
+    data_tests:
+      - unique
+      - not_null</pre>
+      </div>
+
+      <div class="card cascade-child" style="border-left: 3px solid var(--orange-light);">
+        <h4 style="color:var(--orange-light);margin-bottom:8px">not_null (with config)</h4>
+        <div style="font-size:0.72rem;color:var(--gray-light);margin-bottom:6px">Silver: s_sapecc_salesorder.SalesOrderKey</div>
+        <pre style="background:rgba(0,0,0,0.3);border-radius:8px;padding:12px;font-size:0.72rem;color:#e2e8f0;overflow-x:auto;font-family:'Consolas',monospace;line-height:1.7">- name: SalesOrderKey
+  data_type: string
+  data_tests:
+    - not_null:
+        config:
+          where: "__UpdateTimestamp
+            > date_add(current_timestamp(), -3)"</pre>
+      </div>
+
+      <div class="card cascade-child" style="border-left: 3px solid var(--purple-light);">
+        <h4 style="color:var(--purple-light);margin-bottom:8px">relationships</h4>
+        <div style="font-size:0.72rem;color:var(--gray-light);margin-bottom:6px">Silver: s_sapecc_salesorderitem.SalesOrderKey</div>
+        <pre style="background:rgba(0,0,0,0.3);border-radius:8px;padding:12px;font-size:0.72rem;color:#e2e8f0;overflow-x:auto;font-family:'Consolas',monospace;line-height:1.7">data_tests:
+  - relationships:
+      arguments:
+        to: ref('s_sapecc_salesorder')
+        field: SalesOrderKey
+      config:
+        where: "__UpdateTimestamp
+          > date_add(current_timestamp(), -3)"
+        severity: warn</pre>
+      </div>
+
+      <div class="card cascade-child" style="border-left: 3px solid var(--green-light);">
+        <h4 style="color:var(--green-light);margin-bottom:8px">accepted_values</h4>
+        <div style="font-size:0.72rem;color:var(--gray-light);margin-bottom:6px">Silver: s_sapecc_salesorderstatus.ProcessingStatus</div>
+        <pre style="background:rgba(0,0,0,0.3);border-radius:8px;padding:12px;font-size:0.72rem;color:#e2e8f0;overflow-x:auto;font-family:'Consolas',monospace;line-height:1.7">- name: ProcessingStatus
+  data_type: string
+  data_tests:
+    - accepted_values:
+        values: ['A', 'B', 'C']
+        config:
+          severity: warn</pre>
+      </div>
+
+      <div class="card cascade-child" style="border-left: 3px solid var(--cyan-light);">
+        <h4 style="color:var(--cyan-light);margin-bottom:8px">unique_combination_of_columns</h4>
+        <div style="font-size:0.72rem;color:var(--gray-light);margin-bottom:6px">Silver: s_sapecc_salesorderitem (composite PK)</div>
+        <pre style="background:rgba(0,0,0,0.3);border-radius:8px;padding:12px;font-size:0.72rem;color:#e2e8f0;overflow-x:auto;font-family:'Consolas',monospace;line-height:1.7">data_tests:
+  - dbt_utils.unique_combination_of_columns:
+      combination_of_columns:
+        - SalesOrderKey
+        - SalesOrderItemKey
+      config:
+        where: "__UpdateTimestamp
+          > date_add(current_timestamp(), -3)"</pre>
+      </div>
+
+      <div class="card cascade-child" style="border-left: 3px solid var(--red-light);">
+        <h4 style="color:var(--red-light);margin-bottom:8px">source_freshness</h4>
+        <div style="font-size:0.72rem;color:var(--gray-light);margin-bottom:6px">Bronze: sapecc (all 16 source tables)</div>
+        <pre style="background:rgba(0,0,0,0.3);border-radius:8px;padding:12px;font-size:0.72rem;color:#e2e8f0;overflow-x:auto;font-family:'Consolas',monospace;line-height:1.7">config:
+  loaded_at_field: __CreateTimestamp
+  freshness:
+    warn_after:
+      count: 1
+      period: day
+    error_after:
+      count: 2
+      period: day
+    filter: datediff(
+      __CreateTimestamp,
+      current_timestamp()) < 3</pre>
+      </div>
+
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 18px;background:var(--surface);border-radius:10px;font-size:0.76rem;" class="cascade-child">
+      <div style="color:var(--gray-light)"><strong style="color:#e2e8f0">Key patterns:</strong></div>
+      <div>Silver/Gold not_null uses <span class="mono" style="color:var(--gold-light)">where: __UpdateTimestamp > date_add(-3)</span> to test only recent data</div>
+      <div>|</div>
+      <div>All relationships use <span class="mono" style="color:var(--orange-light)">severity: warn</span> for DEV environment tolerance</div>
+      <div>|</div>
+      <div>Source freshness: <span class="mono" style="color:var(--red-light)">warn 1d / error 2d</span> across all 16 tables</div>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 9: DESIGN DECISIONS ======================== -->
+  <div class="section cascade-section" id="sec-decisions">
+    <div class="section-header">
+      <div class="section-number">9</div>
+      <h2 class="section-title">Design Decisions &mdash; 31 Documented</h2>
+    </div>
+    <div class="section-subtitle">Architectural choices, data quality trade-offs, and naming conventions</div>
+
+    <div class="card-grid">
+      <div class="card cascade-child">
+        <div class="card-number">#1</div>
+        <h4>Own silver layer for all 16 tables</h4>
+        <p>EDP mesh policy, protected access. Each domain maintains its own silver layer even when source tables overlap.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#2</div>
+        <h4>ADRC with PostalCode</h4>
+        <p>edp_masterdata lacks POST_CODE1. Logistics created its own silver for the address table to include PostalCode.</p>
+        <div class="card-tag"><span class="tag tag-orange">Source</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#3</div>
+        <h4>VBPA requested for bronze</h4>
+        <p>Not initially in Fivetran connector. Added during project to support sales order partner functions.</p>
+        <div class="card-tag"><span class="tag tag-orange">Source</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#4</div>
+        <h4>No business filters in Silver</h4>
+        <p>Deferred to gold per EDP guidelines. Silver layer preserves all raw data without business logic filtering.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#5</div>
+        <h4>Date/time kept separate in silver</h4>
+        <p>Combined at gold level. Silver preserves original SAP date and time fields as separate columns.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#6</div>
+        <h4>Referential Integrity with severity: warn</h4>
+        <p>Prevents CI failures. FK tests use warn severity to allow partial matches and NULL foreign keys.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#7</div>
+        <h4>Fact vs Dimension classification</h4>
+        <p>f prefix (plural) for facts, d prefix (singular) for dimensions. Consistent EDP naming convention.</p>
+        <div class="card-tag"><span class="tag tag-gold">Naming</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#8</div>
+        <h4>dRoute.VendorAccountKey mostly NULL</h4>
+        <p>TVRO.TDLNR rarely populated. The vendor field in route master has very low fill rate in SAP.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#9</div>
+        <h4>dShipment.TruckNumber ~50% NULL</h4>
+        <p>Optional manual field. TruckNumber is entered manually by logistics operators and frequently omitted.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#10</div>
+        <h4>dSalesOrder.ReferenceDocumentNumber mostly NULL</h4>
+        <p>Preceding document. Only populated when a sales order references a prior document.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#11</div>
+        <h4>dShipmentLocation plant_mapping dedup</h4>
+        <p>DO NOT USE plants deprioritized. Location dedup logic excludes inactive/unused plant assignments.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#12</div>
+        <h4>DeliveryDetails promoted to Gold</h4>
+        <p>Contains KPIs, promoted from silver. Originally a silver model, elevated to gold due to OTD/IF/OTIF metrics.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#13</div>
+        <h4>dLocation renamed to dShipmentLocation</h4>
+        <p>Avoid confusion with supplychain. Explicit naming distinguishes from other domain location dimensions.</p>
+        <div class="card-tag"><span class="tag tag-gold">Naming</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#14</div>
+        <h4>Column names aligned to EDP Attribute Dictionary</h4>
+        <p>CustKey, OrderedQty. All column names sourced from the shared attribute dictionary for cross-domain consistency.</p>
+        <div class="card-tag"><span class="tag tag-gold">Naming</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#15</div>
+        <h4>Cross-project refs without version pinning</h4>
+        <p>Rely on latest_version. Cross-project references use the latest published version, not pinned versions.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#16</div>
+        <h4>OrderDateKey as only date FK</h4>
+        <p>cast(date_format, 'yyyyMMdd') as int. Date dimension key uses integer format for efficient joins.</p>
+        <div class="card-tag"><span class="tag tag-green">Performance</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#17</div>
+        <h4>SoldToCustomerKey/ShipToCustomerKey cast to bigint</h4>
+        <p>Match CustKey type. Customer keys cast to bigint to align with edp_masterdata dimension key type.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#18</div>
+        <h4>TruckNoLookup rejected</h4>
+        <p>VTTK.EXTI1 only 0.8% filled. Insufficient data quality to justify a dedicated lookup dimension.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#19</div>
+        <h4>VSART to TruckTypeKey mapping</h4>
+        <p>01 Truck&rarr;T3, 04 Sea&rarr;T2, Air&rarr;T0. SAP shipping type codes mapped to standard truck type keys.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#20</div>
+        <h4>T0 Not Assigned</h4>
+        <p>Zero capacity, NULL fill rate. Default truck type for unmapped or unknown shipping types.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#21</div>
+        <h4>ShipmentTypeDesc/ShippingTypeDesc CASE columns</h4>
+        <p>6+4 mapped values. CASE statement mapping for human-readable shipment and shipping type descriptions.</p>
+        <div class="card-tag"><span class="tag tag-gold">Naming</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#22</div>
+        <h4>DimTruckType as seed-based dimension</h4>
+        <p>8 static rows. Truck type dimension sourced from a CSV seed file with fixed reference data.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#23</div>
+        <h4>DestinationAddressKey via VTTS.ADRNZ</h4>
+        <p>99.99% filled. Shipment stage address number provides near-complete destination address coverage.</p>
+        <div class="card-tag"><span class="tag tag-orange">Source</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#24</div>
+        <h4>Unit normalization in fShipments</h4>
+        <p>CDM/L/CCM/MMQ to M3, G/LB to KG. Volume and weight units normalized to standard metric units.</p>
+        <div class="card-tag"><span class="tag tag-green">Performance</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#25</div>
+        <h4>VendorAccountKey naming</h4>
+        <p>Aligned with SAP TDLNR semantics. Vendor account key naming follows SAP field naming conventions.</p>
+        <div class="card-tag"><span class="tag tag-gold">Naming</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#26</div>
+        <h4>Vehicle data not available</h4>
+        <p>BEV1 fields 100% empty. SAP vehicle data fields are not populated in the source system.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#27</div>
+        <h4>TripStartDate ~98% NULL</h4>
+        <p>DATBG not required for shipment completion. Trip start date is optional in SAP shipment processing.</p>
+        <div class="card-tag"><span class="tag tag-purple">Data Quality</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#28</div>
+        <h4>dDestinationAddress temporal ADRC dedup</h4>
+        <p>Latest version per AddressKey. Address records deduplicated using temporal validity to get current address.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#29</div>
+        <h4>ArrivalAddressKey in silver shipmentstage</h4>
+        <p>ltrim matching. Address key matching uses ltrim to handle leading zeros in SAP address numbers.</p>
+        <div class="card-tag"><span class="tag tag-orange">Source</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#30</div>
+        <h4>VBPA header-level filter</h4>
+        <p>POSNR='000000' for document-level partners. Filters to header-level partner functions only.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+      <div class="card cascade-child">
+        <div class="card-number">#31</div>
+        <h4>ShipToAddressKey in fSalesOrders</h4>
+        <p>Natural key, consistent with DestinationAddressKey. Uses natural composite key for ship-to address lookup.</p>
+        <div class="card-tag"><span class="tag tag-cyan">Architecture</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== SECTION 9: REMAINING ======================== -->
+  <div class="section cascade-section" id="sec-remaining">
+    <div class="section-header">
+      <div class="section-number">10</div>
+      <h2 class="section-title">Remaining Work &mdash; 3 Tasks</h2>
+    </div>
+    <div class="section-subtitle">Outstanding items before domain is production-complete</div>
+
+    <div class="remaining-grid">
+      <div class="remaining-card cascade-child">
+        <h4>Liquid Clustering Audit</h4>
+        <p>Scan row counts across all silver and gold models. Propose liquid_clustered_by keys for tables exceeding clustering thresholds to optimize query performance.</p>
+      </div>
+      <div class="remaining-card cascade-child">
+        <h4>Business Tests</h4>
+        <p>Domain-specific data quality tests beyond standard FK and uniqueness checks. Validate business rules like OTD/IF/OTIF calculation accuracy, unit normalization correctness, and date range plausibility.</p>
+      </div>
+      <div class="remaining-card cascade-child">
+        <h4>Views on Top of Gold Models</h4>
+        <p>Consumer-facing views for BI tools. Create view layer (vw_*) that exposes gold models with user-friendly naming, pre-joined dimensions, and filtered subsets for specific reporting needs.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== FOOTER ======================== -->
+  <div class="footer cascade-section">
+    <div class="footer-brand">EDP Logistics Domain</div>
+    <div>edp_logistics &nbsp;|&nbsp; dbt Cloud Project ID: 15127 &nbsp;|&nbsp; Last updated: 2026-02-17</div>
+  </div>
+
+</div>
+
+<div class="overlay" id="overlay3"></div>
+<div class="detail-panel" id="detailPanel3">
+  <button class="panel-close" id="panelClose3">&times;</button>
+  <h3 id="panelTitle3"></h3>
+  <div class="panel-badge" id="panelBadge3"></div>
+  <div id="panelContent3"></div>
+</div>
+
+<script>
+(function() {
+  // ===================== PARTICLE SYSTEM =====================
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const PARTICLE_COUNT = 80;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function createParticle() {
+    return {
+      x: Math.random() * canvas.width,
+      y: -10 - Math.random() * 100,
+      speed: 0.3 + Math.random() * 0.7,
+      size: 1 + Math.random() * 2,
+      opacity: 0.08 + Math.random() * 0.18,
+      drift: (Math.random() - 0.5) * 0.3,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpeed: 0.01 + Math.random() * 0.02,
+      color: Math.random() > 0.6
+        ? `rgba(251, 191, 36, ${0.08 + Math.random() * 0.15})`
+        : `rgba(148, 163, 184, ${0.05 + Math.random() * 0.1})`
+    };
+  }
+
+  function initParticles() {
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const p = createParticle();
+      p.y = Math.random() * canvas.height;
+      particles.push(p);
+    }
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, i) => {
+      p.wobble += p.wobbleSpeed;
+      p.x += p.drift + Math.sin(p.wobble) * 0.3;
+      p.y += p.speed;
+
+      if (p.y > canvas.height + 10 || p.x < -10 || p.x > canvas.width + 10) {
+        particles[i] = createParticle();
+        particles[i].x = Math.random() * canvas.width;
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+
+      if (p.size > 1.5) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 2.5, 0, Math.PI * 2);
+        const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.5);
+        glow.addColorStop(0, p.color);
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.fill();
+      }
+    });
+
+    // connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${0.03 * (1 - dist / 120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(drawParticles);
+  }
+
+  resizeCanvas();
+  initParticles();
+  drawParticles();
+  window.addEventListener('resize', function() {
+    resizeCanvas();
+    initParticles();
+  });
+
+  // ===================== CASCADE / INTERSECTION OBSERVER =====================
+  const observerOptions = {
+    root: null,
+    rootMargin: '0px 0px -60px 0px',
+    threshold: 0.05
+  };
+
+  const sectionObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+
+        const children = entry.target.querySelectorAll('.cascade-child');
+        children.forEach(function(child, index) {
+          setTimeout(function() {
+            child.classList.add('visible');
+          }, 80 + index * 70);
+        });
+
+        sectionObserver.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.cascade-section').forEach(function(el) {
+    sectionObserver.observe(el);
+  });
+
+  // ===================== ANIMATED COUNTERS =====================
+  function animateCounter(el, target, duration) {
+    const start = 0;
+    const startTime = performance.now();
+
+    function update(currentTime) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + (target - start) * eased);
+      el.textContent = current;
+
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      }
+    }
+
+    requestAnimationFrame(update);
+  }
+
+  const progressObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        const cards = entry.target.querySelectorAll('.progress-card');
+        cards.forEach(function(card, index) {
+          setTimeout(function() {
+            const numEl = card.querySelector('.number');
+            const target = parseInt(numEl.getAttribute('data-target'));
+            animateCounter(numEl, target, 1500);
+
+            const barFill = card.querySelector('.bar-fill');
+            const width = barFill.getAttribute('data-width');
+            barFill.style.width = width;
+          }, index * 150);
+        });
+
+        progressObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  const progressSection = document.getElementById('progress-section');
+  if (progressSection) {
+    progressObserver.observe(progressSection);
+  }
+
+  // ===================== NAVIGATION =====================
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  navLinks.forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const sectionId = this.getAttribute('data-section');
+      const section = document.getElementById(sectionId);
+      if (section) {
+        const navHeight = document.querySelector('.nav-bar').offsetHeight;
+        const targetPos = section.getBoundingClientRect().top + window.pageYOffset - navHeight - 16;
+        window.scrollTo({ top: targetPos, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // highlight active nav link on scroll
+  const sections = [];
+  navLinks.forEach(function(link) {
+    const id = link.getAttribute('data-section');
+    const el = document.getElementById(id);
+    if (el) sections.push({ link: link, el: el });
+  });
+
+  let scrollTimeout;
+  window.addEventListener('scroll', function() {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(function() {
+      const navHeight = document.querySelector('.nav-bar').offsetHeight;
+      let active = sections[0];
+
+      sections.forEach(function(s) {
+        const rect = s.el.getBoundingClientRect();
+        if (rect.top <= navHeight + 80) {
+          active = s;
+        }
+      });
+
+      navLinks.forEach(function(l) { l.classList.remove('active'); });
+      if (active) active.link.classList.add('active');
+    }, 30);
+  });
+
+  var dm3nodeData = {
+    g_sap_customer: {
+      id: 'g_sap_customer', label: 'g_sap_customer', type: 'cross-ref',
+      x: 140, y: 45, w: 200, h: 140,
+      pk: 'CustKey', badge: 'XREF',
+      keys: ['CustKey (bigint)', 'SORGKey (bigint)', 'CustomerIX (int)'],
+      columns: [
+        { name: 'CustKey', type: 'bigint', role: 'pk' },
+        { name: 'SORGKey', type: 'bigint', role: '' },
+        { name: 'CustomerIX', type: 'int', role: '' }
+      ],
+      note: 'edp_masterdata cross-project ref. Used by dSalesOrder (CustomerIX), fSalesOrders (CustKey).'
+    },
+    g_sap_product: {
+      id: 'g_sap_product', label: 'g_sap_product', type: 'cross-ref',
+      x: 480, y: 45, w: 200, h: 140,
+      pk: 'MaterialKey', badge: 'XREF',
+      keys: ['MaterialKey (string)', 'MaterialIX (int)'],
+      columns: [
+        { name: 'MaterialKey', type: 'string', role: 'pk' },
+        { name: 'MaterialIX', type: 'int', role: '' }
+      ],
+      note: 'edp_masterdata cross-project ref. Used by fDeliveryDetails (MaterialIX).'
+    },
+    g_md_country: {
+      id: 'g_md_country', label: 'g_md_country', type: 'cross-ref',
+      x: 820, y: 45, w: 200, h: 140,
+      pk: 'CountryCodeISO2', badge: 'XREF',
+      keys: ['CountryCodeISO2 (string)', 'Country', 'SubHub', 'Hub', 'Region', 'SuperRegion'],
+      columns: [
+        { name: 'CountryCodeISO2', type: 'string', role: 'pk' },
+        { name: 'Country', type: 'string', role: '' },
+        { name: 'SubHub', type: 'string', role: '' },
+        { name: 'Hub', type: 'string', role: '' },
+        { name: 'Region', type: 'string', role: '' },
+        { name: 'SuperRegion', type: 'string', role: '' }
+      ],
+      note: 'edp_masterdata cross-project ref. Used by dShipmentLocation, dSalesOrderLocation, dDestinationAddress.'
+    },
+    g_md_date: {
+      id: 'g_md_date', label: 'g_md_date', type: 'cross-ref',
+      x: 1160, y: 45, w: 200, h: 140,
+      pk: 'DateKey', badge: 'XREF',
+      keys: ['DateKey (int)'],
+      columns: [
+        { name: 'DateKey', type: 'int', role: 'pk' }
+      ],
+      note: 'edp_masterdata cross-project ref. Used by fSalesOrders (OrderDateKey).'
+    },
+    dTransporter: {
+      id: 'dTransporter', label: 'dTransporter', type: 'dim',
+      x: 10, y: 280, w: 185, h: 165,
+      pk: 'TransporterId', badge: 'DIM',
+      keys: ['TransporterKey (string)', 'TransporterName', 'CountryKey'],
+      columns: [
+        { name: 'TransporterId', type: 'string', role: 'pk' },
+        { name: 'TransporterKey', type: 'string', role: 'fk' },
+        { name: 'TransporterName', type: 'string', role: '' },
+        { name: 'City', type: 'string', role: '' },
+        { name: 'PostalCode', type: 'string', role: '' },
+        { name: 'CountryKey', type: 'string', role: '' }
+      ],
+      note: 'Vendor/transporter master from LFA1. Key: TransporterKey (LIFNR).'
+    },
+    dRoute: {
+      id: 'dRoute', label: 'dRoute', type: 'dim',
+      x: 210, y: 280, w: 185, h: 165,
+      pk: 'RouteId', badge: 'DIM',
+      keys: ['RouteKey (string)', 'RouteDistance', 'RouteDuration'],
+      columns: [
+        { name: 'RouteId', type: 'string', role: 'pk' },
+        { name: 'RouteKey', type: 'string', role: 'fk' },
+        { name: 'RouteDistance', type: 'decimal', role: '' },
+        { name: 'RouteDuration', type: 'decimal', role: '' }
+      ],
+      note: 'Route master from TVRO. FK: RouteKey.'
+    },
+    dShipment: {
+      id: 'dShipment', label: 'dShipment', type: 'dim',
+      x: 410, y: 280, w: 185, h: 165,
+      pk: 'ShipmentId', badge: 'DIM',
+      keys: ['ShipmentKey', 'RouteKey -> dRoute', 'TransporterKey -> dTransporter', 'TruckType'],
+      columns: [
+        { name: 'ShipmentId', type: 'string', role: 'pk' },
+        { name: 'ShipmentKey', type: 'string', role: 'fk' },
+        { name: 'ShipmentType', type: 'string', role: '' },
+        { name: 'RouteKey', type: 'string', role: 'fk' },
+        { name: 'TransporterKey', type: 'string', role: 'fk' },
+        { name: 'TruckType', type: 'string', role: 'fk' }
+      ],
+      note: 'Shipment header from VTTK. FK: RouteKey -> dRoute, TransporterKey -> dTransporter, TruckType -> dTruckType.'
+    },
+    dSalesOrder: {
+      id: 'dSalesOrder', label: 'dSalesOrder', type: 'dim',
+      x: 610, y: 280, w: 185, h: 165,
+      pk: 'SalesOrderId', badge: 'DIM',
+      keys: ['SalesOrderKey', 'CustKey+SORGKey -> g_sap_customer', 'CustomerIX'],
+      columns: [
+        { name: 'SalesOrderId', type: 'string', role: 'pk' },
+        { name: 'SalesOrderKey', type: 'string', role: 'fk' },
+        { name: 'CustKey', type: 'bigint', role: 'fk' },
+        { name: 'SORGKey', type: 'bigint', role: 'fk' },
+        { name: 'CustomerIX', type: 'int', role: 'fk' },
+        { name: 'SalesOrderDate', type: 'date', role: '' }
+      ],
+      note: 'Sales order from VBAK. Cross-ref: CustKey+SORGKey -> g_sap_customer (gets CustomerIX).'
+    },
+    dShipmentLocation: {
+      id: 'dShipmentLocation', label: 'dShipmentLocation', type: 'dim',
+      x: 810, y: 280, w: 195, h: 165,
+      pk: 'LocationId', badge: 'DIM',
+      keys: ['ShippingPointKey', 'PlantKey', 'CountryKey -> g_md_country'],
+      columns: [
+        { name: 'LocationId', type: 'string', role: 'pk' },
+        { name: 'ShippingPointKey', type: 'string', role: 'fk' },
+        { name: 'PlantKey', type: 'string', role: '' },
+        { name: 'AddressKey', type: 'string', role: '' },
+        { name: 'CountryKey', type: 'string', role: 'fk' },
+        { name: 'Country', type: 'string', role: '' },
+        { name: 'SubHub', type: 'string', role: '' }
+      ],
+      note: 'Shipping point location. Cross-ref: CountryKey -> g_md_country.'
+    },
+    dSalesOrderLocation: {
+      id: 'dSalesOrderLocation', label: 'dSalesOrderLocation', type: 'dim',
+      x: 850, y: 470, w: 195, h: 165,
+      pk: 'SalesOrderLocationId', badge: 'DIM',
+      keys: ['AddressKey', 'CountryKey -> g_md_country'],
+      columns: [
+        { name: 'SalesOrderLocationId', type: 'string', role: 'pk' },
+        { name: 'AddressKey', type: 'string', role: 'fk' },
+        { name: 'CountryKey', type: 'string', role: 'fk' },
+        { name: 'Country', type: 'string', role: '' },
+        { name: 'SubHub', type: 'string', role: '' }
+      ],
+      note: 'Sales order location address. Cross-ref: CountryKey -> g_md_country.'
+    },
+    dDestinationAddress: {
+      id: 'dDestinationAddress', label: 'dDestinationAddress', type: 'dim',
+      x: 640, y: 470, w: 195, h: 165,
+      pk: 'DestinationAddressId', badge: 'DIM',
+      keys: ['AddressKey', 'CountryKey -> g_md_country'],
+      columns: [
+        { name: 'DestinationAddressId', type: 'string', role: 'pk' },
+        { name: 'AddressKey', type: 'string', role: 'fk' },
+        { name: 'CountryKey', type: 'string', role: 'fk' },
+        { name: 'Country', type: 'string', role: '' },
+        { name: 'SubHub', type: 'string', role: '' }
+      ],
+      note: 'Destination address from ADRC via VTTS.ADRNZ. Cross-ref: CountryKey -> g_md_country.'
+    },
+    dTruckType: {
+      id: 'dTruckType', label: 'dTruckType', type: 'dim',
+      x: 430, y: 470, w: 185, h: 165,
+      pk: 'TruckTypeId', badge: 'DIM',
+      keys: ['TruckTypeKey', 'TruckTypeName', 'MaxWeight'],
+      columns: [
+        { name: 'TruckTypeId', type: 'string', role: 'pk' },
+        { name: 'TruckTypeKey', type: 'string', role: 'fk' },
+        { name: 'TruckTypeName', type: 'string', role: '' },
+        { name: 'MaxWeight', type: 'decimal', role: '' }
+      ],
+      note: 'Seed-based dimension (8 static rows T0-T7). Used by dShipment and fShipments.'
+    },
+    fDeliveryDetails: {
+      id: 'fDeliveryDetails', label: 'fDeliveryDetails', type: 'fact',
+      x: 100, y: 740, w: 240, h: 200,
+      pk: 'DeliveryDetailId', badge: 'FACT',
+      keys: ['DeliveryKey', 'SalesOrderKey -> dSalesOrder', 'MaterialKey -> g_sap_product', 'MaterialIX'],
+      columns: [
+        { name: 'DeliveryDetailId', type: 'string', role: 'pk' },
+        { name: 'DeliveryKey', type: 'string', role: 'fk' },
+        { name: 'SalesOrderKey', type: 'string', role: 'fk' },
+        { name: 'MaterialKey', type: 'string', role: 'fk' },
+        { name: 'MaterialIX', type: 'int', role: 'fk' },
+        { name: 'ItemLevelOTD', type: 'int', role: 'calc' },
+        { name: 'ItemLevelIF', type: 'int', role: 'calc' }
+      ],
+      note: 'Delivery detail fact with OTD/IF/OTIF KPIs. Joins: LIPS x LIKP x VBEP x VBAP x g_sap_product.'
+    },
+    fShipments: {
+      id: 'fShipments', label: 'fShipments', type: 'fact',
+      x: 550, y: 740, w: 240, h: 200,
+      pk: 'ShipmentId', badge: 'FACT',
+      keys: ['ShipmentKey -> dShipment', 'RouteKey -> dRoute', 'TransporterKey -> dTransporter', 'TruckTypeKey -> dTruckType', 'OriginLocationKey -> dShipmentLocation', 'DestinationAddressKey -> dDestinationAddress'],
+      columns: [
+        { name: 'ShipmentId', type: 'string', role: 'pk' },
+        { name: 'ShipmentKey', type: 'string', role: 'fk' },
+        { name: 'RouteKey', type: 'string', role: 'fk' },
+        { name: 'TransporterKey', type: 'string', role: 'fk' },
+        { name: 'TruckTypeKey', type: 'string', role: 'fk' },
+        { name: 'OriginLocationKey', type: 'string', role: 'fk' },
+        { name: 'DestinationAddressKey', type: 'string', role: 'fk' }
+      ],
+      note: 'Shipment fact with fill rate KPIs. TotalVolume/MaxVolume, TotalWeight/MaxWeight.'
+    },
+    fSalesOrders: {
+      id: 'fSalesOrders', label: 'fSalesOrders', type: 'fact',
+      x: 1000, y: 740, w: 240, h: 200,
+      pk: 'SalesOrderFactId', badge: 'FACT',
+      keys: ['SalesOrderKey -> dSalesOrder', 'CustKey -> g_sap_customer', 'OrderDateKey -> g_md_date', 'ShipToAddressKey -> dSalesOrderLocation'],
+      columns: [
+        { name: 'SalesOrderFactId', type: 'string', role: 'pk' },
+        { name: 'SalesOrderKey', type: 'string', role: 'fk' },
+        { name: 'CustKey', type: 'bigint', role: 'fk' },
+        { name: 'OrderDateKey', type: 'int', role: 'fk' },
+        { name: 'ShipToAddressKey', type: 'string', role: 'fk' },
+        { name: 'SOOTDIndicator', type: 'int', role: 'calc' },
+        { name: 'OTIFIndicator', type: 'int', role: 'calc' }
+      ],
+      note: 'Sales order fact with OTD/OTIF KPIs at order level.'
+    }
+  };
+
+  var dm3edgeData = [
+    { from: 'dShipment', to: 'dRoute', key: 'RouteKey', color: '#4ade80', dash: '', marker: 'dm3arrowGreen', fromSide: 'left', toSide: 'right' },
+    { from: 'dShipment', to: 'dTransporter', key: 'TransporterKey', color: '#4ade80', dash: '', marker: 'dm3arrowGreen', fromSide: 'left', toSide: 'right' },
+    { from: 'dShipment', to: 'dTruckType', key: 'TruckType', color: '#4ade80', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'bottom', toSide: 'top' },
+    { from: 'dSalesOrder', to: 'g_sap_customer', key: 'CustKey+SORGKey', color: '#38bdf8', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' },
+    { from: 'dShipmentLocation', to: 'g_md_country', key: 'CountryKey', color: '#38bdf8', dash: '', marker: 'dm3arrowCyan', fromSide: 'top', toSide: 'bottom' },
+    { from: 'dSalesOrderLocation', to: 'g_md_country', key: 'CountryKey', color: '#38bdf8', dash: '', marker: 'dm3arrowCyan', fromSide: 'top', toSide: 'bottom' },
+    { from: 'dDestinationAddress', to: 'g_md_country', key: 'CountryKey', color: '#38bdf8', dash: '', marker: 'dm3arrowCyan', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fDeliveryDetails', to: 'dSalesOrder', key: 'SalesOrderKey', color: '#fb923c', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fShipments', to: 'dShipment', key: 'ShipmentKey', color: '#fb923c', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fShipments', to: 'dRoute', key: 'RouteKey', color: '#fb923c', dash: '', marker: 'dm3arrowOrange', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fShipments', to: 'dTransporter', key: 'TransporterKey', color: '#fb923c', dash: '', marker: 'dm3arrowOrange', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fShipments', to: 'dTruckType', key: 'TruckTypeKey', color: '#fb923c', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fShipments', to: 'dShipmentLocation', key: 'OriginLocationKey', color: '#fb923c', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fShipments', to: 'dDestinationAddress', key: 'DestinationAddressKey', color: '#fb923c', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fSalesOrders', to: 'dSalesOrder', key: 'SalesOrderKey', color: '#fb923c', dash: '', marker: 'dm3arrowOrange', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fSalesOrders', to: 'dSalesOrderLocation', key: 'ShipToAddressKey', color: '#fb923c', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fDeliveryDetails', to: 'g_sap_product', key: 'MaterialKey', color: '#38bdf8', dash: '', marker: 'dm3arrowCyan', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fSalesOrders', to: 'g_md_date', key: 'OrderDateKey', color: '#38bdf8', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' },
+    { from: 'fSalesOrders', to: 'g_sap_customer', key: 'CustKey', color: '#38bdf8', dash: '6,4', marker: 'dm3arrowGray', fromSide: 'top', toSide: 'bottom' }
+  ];
+
+  var dm3svg = document.getElementById('dataModelSvg3');
+  var dm3nodesG = document.getElementById('dm3nodes');
+  var dm3edgesG = document.getElementById('dm3edges');
+
+  function dm3getAnchor(n, side) {
+    switch (side) {
+      case 'top': return { x: n.x + n.w / 2, y: n.y };
+      case 'bottom': return { x: n.x + n.w / 2, y: n.y + n.h };
+      case 'left': return { x: n.x, y: n.y + n.h / 2 };
+      case 'right': return { x: n.x + n.w, y: n.y + n.h / 2 };
+    }
+  }
+
+  var dm3anchorCounts = {};
+
+  function dm3anchorKey(nodeId, side) {
+    return nodeId + ':' + side;
+  }
+
+  function dm3offsetAnchor(n, side, index, total) {
+    var spread = Math.min(n.w * 0.7, n.h * 0.7);
+    var offset = total === 1 ? 0 : (index / (total - 1) - 0.5) * spread;
+    switch (side) {
+      case 'top': return { x: n.x + n.w / 2 + offset, y: n.y };
+      case 'bottom': return { x: n.x + n.w / 2 + offset, y: n.y + n.h };
+      case 'left': return { x: n.x, y: n.y + n.h / 2 + offset };
+      case 'right': return { x: n.x + n.w, y: n.y + n.h / 2 + offset };
+    }
+  }
+
+  dm3edgeData.forEach(function(e) {
+    var fk = dm3anchorKey(e.from, e.fromSide);
+    var tk = dm3anchorKey(e.to, e.toSide);
+    dm3anchorCounts[fk] = (dm3anchorCounts[fk] || 0) + 1;
+    dm3anchorCounts[tk] = (dm3anchorCounts[tk] || 0) + 1;
+  });
+
+  var dm3anchorIdx = {};
+  dm3edgeData.forEach(function(e) {
+    var fk = dm3anchorKey(e.from, e.fromSide);
+    var tk = dm3anchorKey(e.to, e.toSide);
+    if (!dm3anchorIdx[fk]) dm3anchorIdx[fk] = 0;
+    if (!dm3anchorIdx[tk]) dm3anchorIdx[tk] = 0;
+    e._fromIdx = dm3anchorIdx[fk]++;
+    e._toIdx = dm3anchorIdx[tk]++;
+    e._fromTotal = dm3anchorCounts[fk];
+    e._toTotal = dm3anchorCounts[tk];
+  });
+
+  dm3edgeData.forEach(function(e, idx) {
+    var fn = dm3nodeData[e.from];
+    var tn = dm3nodeData[e.to];
+    if (!fn || !tn) return;
+
+    var p1 = dm3offsetAnchor(fn, e.fromSide, e._fromIdx, e._fromTotal);
+    var p2 = dm3offsetAnchor(tn, e.toSide, e._toIdx, e._toTotal);
+
+    var cx1, cy1, cx2, cy2;
+
+    if (e.fromSide === 'top' && e.toSide === 'bottom') {
+      var midY = (p1.y + p2.y) / 2;
+      cx1 = p1.x; cy1 = midY; cx2 = p2.x; cy2 = midY;
+    } else if (e.fromSide === 'left' && e.toSide === 'right') {
+      var midX = (p1.x + p2.x) / 2;
+      cx1 = midX; cy1 = p1.y; cx2 = midX; cy2 = p2.y;
+    } else if (e.fromSide === 'bottom' && e.toSide === 'top') {
+      var midY2 = (p1.y + p2.y) / 2;
+      cx1 = p1.x; cy1 = midY2; cx2 = p2.x; cy2 = midY2;
+    } else {
+      var dx = p2.x - p1.x;
+      var dy = p2.y - p1.y;
+      cx1 = p1.x + dx * 0.3; cy1 = p1.y + dy * 0.1;
+      cx2 = p1.x + dx * 0.7; cy2 = p1.y + dy * 0.9;
+    }
+
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M ' + p1.x + ',' + p1.y + ' C ' + cx1 + ',' + cy1 + ' ' + cx2 + ',' + cy2 + ' ' + p2.x + ',' + p2.y);
+    path.setAttribute('stroke', e.color);
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('marker-end', 'url(#' + e.marker + ')');
+    path.setAttribute('opacity', '0.7');
+    if (e.dash) path.setAttribute('stroke-dasharray', e.dash);
+    path.dataset.from = e.from;
+    path.dataset.to = e.to;
+    path.classList.add('dm3-edge-path');
+    dm3edgesG.appendChild(path);
+
+    var labelX = (p1.x + p2.x) / 2 + (e.fromSide === 'left' ? -8 : 0);
+    var labelY = (p1.y + p2.y) / 2;
+    var labelOffsetX = (idx % 3 - 1) * 6;
+    var labelOffsetY = (e.fromSide === 'top' ? -6 : 4);
+
+    var label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', labelX + labelOffsetX);
+    label.setAttribute('y', labelY + labelOffsetY);
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('fill', e.color);
+    label.setAttribute('font-size', '8');
+    label.setAttribute('font-family', 'Consolas, monospace');
+    label.setAttribute('opacity', '0.8');
+    label.dataset.from = e.from;
+    label.dataset.to = e.to;
+    label.classList.add('dm3-edge-label');
+    label.textContent = e.key;
+    dm3edgesG.appendChild(label);
+  });
+
+  Object.keys(dm3nodeData).forEach(function(key) {
+    var n = dm3nodeData[key];
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.classList.add('dm3-svg-node');
+    g.dataset.id = n.id;
+    g.style.cursor = 'pointer';
+
+    var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', n.x);
+    rect.setAttribute('y', n.y);
+    rect.setAttribute('width', n.w);
+    rect.setAttribute('height', n.h);
+    rect.setAttribute('rx', '10');
+    rect.setAttribute('ry', '10');
+    rect.setAttribute('filter', 'url(#dm3dropShadow)');
+
+    var strokeColor, fillGrad, filterHover;
+    if (n.type === 'dim') {
+      strokeColor = '#4ade80'; fillGrad = 'url(#dm3gradDim)'; filterHover = 'url(#dm3glowGreen)';
+    } else if (n.type === 'fact') {
+      strokeColor = '#fb923c'; fillGrad = 'url(#dm3gradFact)'; filterHover = 'url(#dm3glowOrange)';
+    } else if (n.type === 'cross-ref') {
+      strokeColor = '#38bdf8'; fillGrad = 'url(#dm3gradCross)'; filterHover = 'url(#dm3glowCyan)';
+    } else {
+      strokeColor = '#94a3b8'; fillGrad = 'url(#dm3gradPlanned)'; filterHover = 'url(#dm3glowGray)';
+    }
+    rect.setAttribute('fill', fillGrad);
+    rect.setAttribute('stroke', strokeColor);
+    rect.setAttribute('stroke-width', '2');
+
+    g.appendChild(rect);
+    g._filterHover = filterHover;
+    g._rect = rect;
+
+    var fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+    fo.setAttribute('x', n.x + 6);
+    fo.setAttribute('y', n.y + 6);
+    fo.setAttribute('width', n.w - 12);
+    fo.setAttribute('height', n.h - 12);
+
+    var badgeBg = n.type === 'dim' ? 'rgba(22,163,74,0.3)' : n.type === 'fact' ? 'rgba(234,88,12,0.3)' : n.type === 'cross-ref' ? 'rgba(14,165,233,0.3)' : 'rgba(100,116,139,0.3)';
+    var badgeTextColor = n.type === 'dim' ? '#4ade80' : n.type === 'fact' ? '#fb923c' : n.type === 'cross-ref' ? '#38bdf8' : '#94a3b8';
+
+    var keysHtml = n.keys.map(function(k) {
+      return '<div style="font-size:9px;color:#94a3b8;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + k + '</div>';
+    }).join('');
+
+    var div = document.createElement('div');
+    div.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+    div.style.cssText = 'font-family:Segoe UI,system-ui,sans-serif;color:#e2e8f0;height:100%;display:flex;flex-direction:column;';
+    div.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">' +
+        '<div style="font-weight:700;font-size:11px;line-height:1.3">' + n.label + '</div>' +
+        '<div style="font-size:8px;padding:2px 6px;border-radius:6px;font-weight:700;background:' + badgeBg + ';color:' + badgeTextColor + ';white-space:nowrap">' + n.badge + '</div>' +
+      '</div>' +
+      '<div style="font-size:9px;color:#fbbf24;font-family:Consolas,monospace;margin-bottom:6px">PK: ' + n.pk + '</div>' +
+      '<div style="flex:1;overflow:hidden">' + keysHtml + '</div>';
+
+    fo.appendChild(div);
+    g.appendChild(fo);
+    dm3nodesG.appendChild(g);
+
+    g.addEventListener('mouseenter', function() {
+      rect.setAttribute('filter', g._filterHover);
+      rect.setAttribute('stroke-width', '3');
+      document.querySelectorAll('.dm3-edge-path, .dm3-edge-label').forEach(function(el) {
+        if (el.dataset.from === n.id || el.dataset.to === n.id) {
+          el.setAttribute('opacity', '1');
+          if (el.tagName === 'path') el.setAttribute('stroke-width', '3');
+        } else {
+          el.setAttribute('opacity', '0.15');
+        }
+      });
+      document.querySelectorAll('.dm3-svg-node').forEach(function(nd) {
+        if (nd.dataset.id === n.id) return;
+        var connected = false;
+        dm3edgeData.forEach(function(e) {
+          if ((e.from === n.id && e.to === nd.dataset.id) || (e.to === n.id && e.from === nd.dataset.id)) connected = true;
+        });
+        if (!connected) {
+          nd.style.opacity = '0.3';
+        }
+      });
+    });
+
+    g.addEventListener('mouseleave', function() {
+      rect.setAttribute('filter', 'url(#dm3dropShadow)');
+      rect.setAttribute('stroke-width', '2');
+      document.querySelectorAll('.dm3-edge-path').forEach(function(el) {
+        el.setAttribute('opacity', '0.7');
+        el.setAttribute('stroke-width', '2');
+      });
+      document.querySelectorAll('.dm3-edge-label').forEach(function(el) {
+        el.setAttribute('opacity', '0.8');
+      });
+      document.querySelectorAll('.dm3-svg-node').forEach(function(nd) {
+        nd.style.opacity = '1';
+      });
+    });
+
+    g.addEventListener('click', function() {
+      dm3showDetail(n);
+    });
+  });
+
+  var dm3panel = document.getElementById('detailPanel3');
+  var dm3overlay = document.getElementById('overlay3');
+
+  function dm3showDetail(n) {
+    document.getElementById('panelTitle3').textContent = n.label;
+    var badge = document.getElementById('panelBadge3');
+    badge.textContent = n.badge + (n.type === 'dim' ? ' - Dimension' : n.type === 'fact' ? ' - Fact Table' : ' - Cross-Project Ref');
+    badge.style.background = n.type === 'dim' ? 'rgba(22,163,74,0.3)' : n.type === 'fact' ? 'rgba(234,88,12,0.3)' : 'rgba(14,165,233,0.3)';
+    badge.style.color = n.type === 'dim' ? '#4ade80' : n.type === 'fact' ? '#fb923c' : '#38bdf8';
+
+    var html = '';
+    html += '<div class="panel-section"><h4>Primary Key</h4><div class="col-row"><span style="color:#fbbf24">' + n.pk + '</span></div></div>';
+
+    html += '<div class="panel-section"><h4>Columns (' + n.columns.length + ')</h4>';
+    n.columns.forEach(function(c) {
+      var nameColor = '#e2e8f0';
+      if (c.role === 'pk') nameColor = '#fbbf24';
+      else if (c.role === 'fk') nameColor = '#38bdf8';
+      else if (c.role === 'measure') nameColor = '#fb923c';
+      else if (c.role === 'calc') nameColor = '#a78bfa';
+      else if (c.role === 'elt') nameColor = '#6b7280';
+      html += '<div class="col-row"><span style="color:' + nameColor + '">' + c.name + '</span><span class="col-type">' + c.type + '</span></div>';
+    });
+    html += '</div>';
+
+    html += '<div class="panel-section"><h4>Foreign Keys</h4>';
+    n.keys.forEach(function(k) {
+      html += '<div class="col-row" style="color:#94a3b8;font-size:0.72rem">' + k + '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="panel-section"><h4>Notes</h4><div style="font-size:0.78rem;color:#94a3b8;line-height:1.6">' + n.note + '</div></div>';
+
+    document.getElementById('panelContent3').innerHTML = html;
+    dm3panel.classList.add('open');
+    dm3overlay.classList.add('show');
+  }
+
+  function dm3closePanel() {
+    dm3panel.classList.remove('open');
+    dm3overlay.classList.remove('show');
+  }
+
+  document.getElementById('panelClose3').addEventListener('click', dm3closePanel);
+  dm3overlay.addEventListener('click', dm3closePanel);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') dm3closePanel(); });
+
+})();
+</script>
+
+</body>
+</html>
+

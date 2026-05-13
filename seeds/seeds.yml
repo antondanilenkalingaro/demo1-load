@@ -1,0 +1,25 @@
+version: 2
+
+seeds:
+  - name: trucktype
+    description: Container/vehicle type reference data with capacity parameters. 7 intermodal container types (20ft/40ft Dry Van, High Cube, Reefer, Open Top).
+    config:
+      quote_columns: false
+      column_types:
+        TruckTypeKey: string
+        TruckTypeDesc: string
+        MaxVolume: double
+        VolumeUnit: string
+        MaxWeight: int
+        WeightUnit: string
+        MaxPallets: int
+        MaxPalletsISO: int
+      delimiter: ','
+      schema: bronze
+      alias: logistics_custom_trucktype
+      post_hook:
+        - "ALTER TABLE bronze.logistics_custom_trucktype ADD COLUMN __CreateTimestamp timestamp"
+        - "UPDATE bronze.logistics_custom_trucktype SET __CreateTimestamp = current_timestamp()"
+      meta:
+        owner: EDP
+        source_object_name: TruckType_dimension

@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP ECC Schema Comparison - Pre-project vs Logistics</title>
+<style>
+  :root {
+    --bronze: #cd7f32; --bronze-bg: rgba(205,127,50,0.12);
+    --silver: #8a8d93; --silver-bg: rgba(138,141,147,0.12);
+    --gold: #d4a017; --gold-light: #fbbf24; --gold-bg: rgba(212,160,23,0.12);
+    --blue: #2563eb; --blue-light: #60a5fa; --blue-bg: rgba(37,99,235,0.12);
+    --green: #16a34a; --green-light: #4ade80; --green-bg: rgba(22,163,74,0.12);
+    --red: #dc2626; --red-light: #f87171; --red-bg: rgba(220,38,38,0.12);
+    --purple: #7c3aed; --purple-light: #a78bfa; --purple-bg: rgba(124,58,237,0.12);
+    --orange: #ea580c; --orange-light: #fb923c; --orange-bg: rgba(234,88,12,0.12);
+    --cyan: #0ea5e9; --cyan-light: #38bdf8; --cyan-bg: rgba(14,165,233,0.12);
+    --teal: #0d9488; --teal-light: #2dd4bf; --teal-bg: rgba(13,148,136,0.12);
+    --darkest: #020617; --darker: #0f172a; --dark: #1e293b;
+    --gray: #64748b; --gray-light: #94a3b8; --light: #f8fafc;
+    --surface: rgba(255,255,255,0.04); --surface-hover: rgba(255,255,255,0.08);
+    --border: rgba(255,255,255,0.08); --border-hover: rgba(255,255,255,0.18);
+    --glow-gold: 0 0 20px rgba(251,191,36,0.15);
+    --glow-green: 0 0 20px rgba(74,222,128,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--darkest);
+    color: #e2e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  .page-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, var(--darkest) 0%, var(--dark) 50%, var(--darker) 100%);
+    z-index: -1;
+  }
+
+  .container {
+    max-width: 1440px; margin: 0 auto; padding: 20px 24px;
+    position: relative; z-index: 1;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  @keyframes cascadeIn {
+    0% { opacity: 0; transform: translateY(40px) scale(0.97); }
+    60% { opacity: 1; transform: translateY(-4px) scale(1.005); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 8px rgba(251,191,36,0.1); }
+    50% { box-shadow: 0 0 24px rgba(251,191,36,0.25); }
+  }
+
+  @keyframes countUp {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .cascade-section {
+    opacity: 0; transform: translateY(40px);
+  }
+  .cascade-section.visible {
+    animation: cascadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* ===================== HEADER ===================== */
+  .header {
+    text-align: center; padding: 48px 20px 24px;
+    position: relative;
+  }
+  .header::after {
+    content: ''; position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%); width: 200px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .header h1 {
+    font-size: 2.4rem; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--gold), #f59e0b, var(--gold-light), #fef3c7, var(--gold));
+    background-size: 200% auto;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+    margin-bottom: 8px;
+  }
+  .header .subtitle {
+    font-size: 1rem; color: var(--gray-light); margin-bottom: 6px;
+  }
+  .header .subtitle-tech {
+    font-size: 0.85rem; color: var(--gray); margin-bottom: 20px;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .header .badges {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+  .badge {
+    padding: 5px 14px; border-radius: 20px; font-size: 0.78rem;
+    font-weight: 600; transition: transform 0.2s;
+    cursor: default;
+  }
+  .badge:hover { transform: scale(1.05); }
+  .badge-bronze { background: var(--bronze-bg); color: var(--bronze); border: 1px solid rgba(205,127,50,0.3); }
+  .badge-silver { background: var(--silver-bg); color: var(--silver); border: 1px solid rgba(138,141,147,0.3); }
+  .badge-green { background: var(--green-bg); color: var(--green-light); border: 1px solid rgba(22,163,74,0.3); }
+  .badge-cyan { background: var(--cyan-bg); color: var(--cyan-light); border: 1px solid rgba(14,165,233,0.3); }
+
+  /* ===================== PROGRESS CARDS ===================== */
+  .progress-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin: 32px 0;
+  }
+  .progress-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px 14px; text-align: center;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+  }
+  .progress-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; border-radius: 16px 16px 0 0;
+  }
+  .progress-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--border-hover);
+    background: var(--surface-hover);
+  }
+  .progress-card .number {
+    font-size: 2.4rem; font-weight: 800; line-height: 1;
+    margin-bottom: 4px;
+  }
+  .progress-card .label {
+    font-size: 0.76rem; color: var(--gray); text-transform: uppercase;
+    letter-spacing: 0.5px; font-weight: 600;
+  }
+  .progress-card .bar {
+    height: 4px; background: rgba(255,255,255,0.06);
+    border-radius: 3px; margin-top: 10px; overflow: hidden;
+  }
+  .progress-card .bar-fill {
+    height: 100%; border-radius: 3px; width: 0;
+    transition: width 2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pc-bronze .number { color: var(--bronze); }
+  .pc-bronze::before { background: var(--bronze); }
+  .pc-bronze .bar-fill { background: linear-gradient(90deg, var(--bronze), #e6a44e); }
+  .pc-bronze:hover { box-shadow: 0 0 24px rgba(205,127,50,0.15); }
+
+  .pc-green .number { color: var(--green-light); }
+  .pc-green::before { background: var(--green); }
+  .pc-green .bar-fill { background: linear-gradient(90deg, var(--green), var(--green-light)); }
+  .pc-green:hover { box-shadow: var(--glow-green); }
+
+  .pc-cyan .number { color: var(--cyan-light); }
+  .pc-cyan::before { background: var(--cyan); }
+  .pc-cyan .bar-fill { background: linear-gradient(90deg, var(--cyan), var(--cyan-light)); }
+  .pc-cyan:hover { box-shadow: 0 0 24px rgba(14,165,233,0.15); }
+
+  .pc-gold .number { color: var(--gold-light); }
+  .pc-gold::before { background: var(--gold); }
+  .pc-gold .bar-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .pc-gold:hover { box-shadow: var(--glow-gold); }
+
+  .pc-purple .number { color: var(--purple-light); }
+  .pc-purple::before { background: var(--purple); }
+  .pc-purple .bar-fill { background: linear-gradient(90deg, var(--purple), var(--purple-light)); }
+  .pc-purple:hover { box-shadow: 0 0 24px rgba(124,58,237,0.15); }
+
+  .pc-orange .number { color: var(--orange-light); }
+  .pc-orange::before { background: var(--orange); }
+  .pc-orange .bar-fill { background: linear-gradient(90deg, var(--orange), var(--orange-light)); }
+  .pc-orange:hover { box-shadow: 0 0 24px rgba(234,88,12,0.15); }
+
+  .pc-red .number { color: var(--red-light); }
+  .pc-red::before { background: var(--red); }
+  .pc-red .bar-fill { background: linear-gradient(90deg, var(--red), var(--red-light)); }
+  .pc-red:hover { box-shadow: 0 0 24px rgba(220,38,38,0.15); }
+
+  .pc-teal .number { color: var(--teal-light); }
+  .pc-teal::before { background: var(--teal); }
+  .pc-teal .bar-fill { background: linear-gradient(90deg, var(--teal), var(--teal-light)); }
+
+  /* ===================== NAV ===================== */
+  .nav-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(2,6,23,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px; margin: 0 -24px;
+  }
+  .nav-inner {
+    max-width: 1440px; margin: 0 auto;
+    display: flex; gap: 0; overflow-x: auto;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-link {
+    padding: 12px 18px; font-size: 0.78rem; font-weight: 600;
+    color: var(--gray); text-decoration: none; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+    cursor: pointer; user-select: none;
+  }
+  .nav-link:hover { color: #e2e8f0; }
+  .nav-link.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+  /* ===================== SECTIONS ===================== */
+  .section { margin-top: 48px; padding-top: 16px; }
+  .section-header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 8px;
+  }
+  .section-number {
+    font-size: 0.7rem; font-weight: 800; color: var(--darkest);
+    background: var(--gold); width: 28px; height: 28px;
+    border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 1.5rem; font-weight: 700;
+    padding-left: 14px; border-left: 4px solid var(--gold);
+    color: #f1f5f9; line-height: 1.3;
+  }
+  .section-subtitle {
+    color: var(--gray); margin: 4px 0 20px 46px; font-size: 0.88rem;
+  }
+
+  /* ===================== TABLES ===================== */
+  .table-wrapper {
+    background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 20px;
+  }
+  .table-wrapper:hover { border-color: var(--border-hover); }
+
+  table {
+    width: 100%; border-collapse: collapse; font-size: 0.82rem;
+  }
+  thead th {
+    background: rgba(255,255,255,0.04); padding: 12px 14px;
+    text-align: left; font-weight: 700; font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--gray-light); border-bottom: 1px solid var(--border);
+    position: sticky; top: 44px; z-index: 2;
+  }
+  tbody td {
+    padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: top;
+  }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.04); }
+  tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+  tbody tr:nth-child(even):hover { background: rgba(255,255,255,0.05); }
+
+  .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.8rem; }
+
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 10px;
+    font-size: 0.7rem; font-weight: 600; white-space: nowrap;
+  }
+  .tag-green { background: var(--green-bg); color: var(--green-light); border: 1px solid rgba(22,163,74,0.25); }
+  .tag-blue { background: var(--blue-bg); color: var(--blue-light); border: 1px solid rgba(37,99,235,0.25); }
+  .tag-orange { background: var(--orange-bg); color: var(--orange-light); border: 1px solid rgba(234,88,12,0.25); }
+  .tag-purple { background: var(--purple-bg); color: var(--purple-light); border: 1px solid rgba(124,58,237,0.25); }
+  .tag-gold { background: var(--gold-bg); color: var(--gold-light); border: 1px solid rgba(212,160,23,0.25); }
+  .tag-cyan { background: var(--cyan-bg); color: var(--cyan-light); border: 1px solid rgba(14,165,233,0.25); }
+  .tag-red { background: var(--red-bg); color: var(--red-light); border: 1px solid rgba(220,38,38,0.25); }
+  .tag-silver { background: var(--silver-bg); color: var(--silver); border: 1px solid rgba(138,141,147,0.25); }
+  .tag-teal { background: var(--teal-bg); color: var(--teal-light); border: 1px solid rgba(13,148,136,0.25); }
+
+  /* ===================== CARD GRID ===================== */
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px; transition: all 0.3s;
+    position: relative;
+  }
+  .card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-3px);
+    background: var(--surface-hover);
+  }
+  .card h4 {
+    font-size: 0.92rem; font-weight: 700; color: #f1f5f9;
+    margin-bottom: 6px;
+  }
+  .card p {
+    font-size: 0.8rem; color: var(--gray-light); line-height: 1.5;
+  }
+  .card .card-tag { margin-top: 10px; }
+  .card-number {
+    position: absolute; top: 12px; right: 14px;
+    font-size: 0.68rem; font-weight: 800; color: var(--gray);
+    background: rgba(255,255,255,0.05); padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  /* Column list inside cards */
+  .col-list {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px;
+  }
+  .col-chip {
+    padding: 2px 8px; border-radius: 6px; font-size: 0.68rem;
+    font-family: 'Consolas', monospace; font-weight: 500;
+    background: rgba(255,255,255,0.05); color: var(--gray-light);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .col-chip.new {
+    background: var(--green-bg); color: var(--green-light);
+    border-color: rgba(22,163,74,0.25);
+  }
+  .col-chip.changed {
+    background: var(--orange-bg); color: var(--orange-light);
+    border-color: rgba(234,88,12,0.25);
+  }
+
+  /* ===================== COMPARISON FLOW ===================== */
+  .flow-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .flow-box {
+    padding: 10px 16px; border-radius: 10px; font-size: 0.82rem;
+    font-weight: 600; border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .flow-arrow {
+    font-size: 1.2rem; color: var(--gold-light);
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 768px) {
+    .header h1 { font-size: 1.6rem; }
+    .progress-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-grid { grid-template-columns: 1fr; }
+    .nav-link { padding: 10px 12px; font-size: 0.72rem; }
+  }
+
+  /* ===================== FOOTER ===================== */
+  .footer {
+    text-align: center; padding: 40px 20px;
+    color: var(--gray); font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+  }
+</style>
+</head>
+<body>
+<div class="page-bg"></div>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header cascade-section">
+    <h1>SAP ECC Schema Comparison</h1>
+    <p class="subtitle">Pre-project (Supply Chain) vs Current (Logistics Domain)</p>
+    <p class="subtitle-tech">docs/existing/s_sapecc.yml &rarr; models/silver/sapecc/s_sapecc.yml</p>
+    <div class="badges">
+      <span class="badge badge-bronze">Pre-project: 57 tables</span>
+      <span class="badge badge-green">Logistics: 16 tables</span>
+      <span class="badge badge-cyan">10 New tables</span>
+      <span class="badge badge-silver">6 Re-modeled</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="progress-grid cascade-section">
+    <div class="progress-card pc-bronze">
+      <div class="number">57</div>
+      <div class="label">Pre-project Tables</div>
+      <div class="bar"><div class="bar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="progress-card pc-green">
+      <div class="number">16</div>
+      <div class="label">Logistics Tables</div>
+      <div class="bar"><div class="bar-fill" data-width="28%"></div></div>
+    </div>
+    <div class="progress-card pc-cyan">
+      <div class="number">10</div>
+      <div class="label">New Tables</div>
+      <div class="bar"><div class="bar-fill" data-width="62%"></div></div>
+    </div>
+    <div class="progress-card pc-orange">
+      <div class="number">6</div>
+      <div class="label">Re-modeled</div>
+      <div class="bar"><div class="bar-fill" data-width="38%"></div></div>
+    </div>
+    <div class="progress-card pc-purple">
+      <div class="number">18</div>
+      <div class="label">New Columns</div>
+      <div class="bar"><div class="bar-fill" data-width="45%"></div></div>
+    </div>
+    <div class="progress-card pc-gold">
+      <div class="number">38</div>
+      <div class="label">Data Tests</div>
+      <div class="bar"><div class="bar-fill" data-width="95%"></div></div>
+    </div>
+    <div class="progress-card pc-teal">
+      <div class="number">7</div>
+      <div class="label">FK Relationships</div>
+      <div class="bar"><div class="bar-fill" data-width="50%"></div></div>
+    </div>
+    <div class="progress-card pc-red">
+      <div class="number">51</div>
+      <div class="label">Not Carried Over</div>
+      <div class="bar"><div class="bar-fill" data-width="89%"></div></div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <a class="nav-link active" onclick="scrollTo('#new-tables')">New Tables</a>
+      <a class="nav-link" onclick="scrollTo('#remodeled')">Re-modeled Tables</a>
+      <a class="nav-link" onclick="scrollTo('#new-columns')">New Columns</a>
+      <a class="nav-link" onclick="scrollTo('#quality')">Data Quality</a>
+      <a class="nav-link" onclick="scrollTo('#naming')">Naming Changes</a>
+      <a class="nav-link" onclick="scrollTo('#not-carried')">Not Carried Over</a>
+    </div>
+  </nav>
+
+  <!-- SECTION 1: NEW TABLES -->
+  <div class="section cascade-section" id="new-tables">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2 class="section-title">New Tables/Columns Added During Project</h2>
+    </div>
+    <p class="section-subtitle">10 entirely new tables introduced in the Logistics domain with no pre-project counterpart</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-number">VBAK</span>
+        <h4>s_sapecc_salesorder</h4>
+        <p>Sales Order Header - renamed from salesheader with added SalesOrderDate, OrderDescription, unique+not_null tests</p>
+        <div class="col-list">
+          <span class="col-chip">SalesOrderKey</span>
+          <span class="col-chip new">CustKey</span>
+          <span class="col-chip new">SORGKey</span>
+          <span class="col-chip new">SalesOrderDate</span>
+          <span class="col-chip new">OrderDescription</span>
+          <span class="col-chip">MaterialAvailabilityDate</span>
+          <span class="col-chip">CreatedDate</span>
+          <span class="col-chip">RequestedDeliveryDate</span>
+          <span class="col-chip new">SalesOrderType</span>
+          <span class="col-chip">ShippingConditions</span>
+          <span class="col-chip">ReferenceDocumentNumber</span>
+          <span class="col-chip">PurchaseOrderNumber</span>
+          <span class="col-chip">ReferenceDocumentCategory</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">15 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">VBAP</span>
+        <h4>s_sapecc_salesorderitem</h4>
+        <p>Sales Order Item - renamed from salesitem with OrderedQty rename, added relationship tests to salesorder</p>
+        <div class="col-list">
+          <span class="col-chip">SalesOrderKey</span>
+          <span class="col-chip">MaterialKey</span>
+          <span class="col-chip">PlantKey</span>
+          <span class="col-chip new">SalesOrderItemKey</span>
+          <span class="col-chip">NetPrice</span>
+          <span class="col-chip">CustomerDeliveryPriority</span>
+          <span class="col-chip">CumulativeOrderSalesUnitQty</span>
+          <span class="col-chip">StorageLocationKey</span>
+          <span class="col-chip new">OrderedQty</span>
+          <span class="col-chip">ConfirmedQty</span>
+          <span class="col-chip">ShippingPointPlantKey</span>
+          <span class="col-chip">RejectionReason</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">15 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">VBEP</span>
+        <h4>s_sapecc_salesorderscheduleline</h4>
+        <p>Sales Order Schedule Line - renamed from salesitemschedulelines with new ScheduledLine, ConfirmedDeliveryDateTime, ConfirmedQty</p>
+        <div class="col-list">
+          <span class="col-chip">SalesOrderKey</span>
+          <span class="col-chip new">SalesOrderItemKey</span>
+          <span class="col-chip new">ScheduledLine</span>
+          <span class="col-chip">LoadingDate</span>
+          <span class="col-chip new">ConfirmedDeliveryDateTime</span>
+          <span class="col-chip new">ConfirmedQty</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">9 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">LFA1</span>
+        <h4>s_sapecc_vendormaster</h4>
+        <p>Vendor Master - entirely new table with comprehensive vendor details including address, language, industry classification</p>
+        <div class="col-list">
+          <span class="col-chip new">VendorAccountKey</span>
+          <span class="col-chip new">AccountGroupKey</span>
+          <span class="col-chip new">VendorName</span>
+          <span class="col-chip new">AddressKey</span>
+          <span class="col-chip new">City</span>
+          <span class="col-chip new">Street</span>
+          <span class="col-chip new">PostalCode</span>
+          <span class="col-chip new">CountryKey</span>
+          <span class="col-chip new">LanguageKey</span>
+          <span class="col-chip new">IndustryKey</span>
+          <span class="col-chip new">ServiceTypeGroup</span>
+          <span class="col-chip new">RecordCreateDate</span>
+          <span class="col-chip new">DeletionFlag</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">15 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">TVRO</span>
+        <h4>s_sapecc_routemaster</h4>
+        <p>Route Master - entirely new table with transit/travel durations, distance, shipping type, and weight limits</p>
+        <div class="col-list">
+          <span class="col-chip new">RouteKey</span>
+          <span class="col-chip new">TransitDur</span>
+          <span class="col-chip new">TravelDur</span>
+          <span class="col-chip new">Distance</span>
+          <span class="col-chip new">RouteDesc</span>
+          <span class="col-chip new">ShippingType</span>
+          <span class="col-chip new">VendorAccountKey</span>
+          <span class="col-chip new">AllowedWeight</span>
+          <span class="col-chip new">AllowedWeightUnit</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">11 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">TVSTT</span>
+        <h4>s_sapecc_shippingpointdesc</h4>
+        <p>Shipping Point Description - new reference table for shipping point names and language translations</p>
+        <div class="col-list">
+          <span class="col-chip new">LanguageKey</span>
+          <span class="col-chip new">ShippingPointKey</span>
+          <span class="col-chip new">ShippingPointDesc</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">5 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">VTTS</span>
+        <h4>s_sapecc_shipmentstage</h4>
+        <p>Shipment Stage - entirely new table with leg-level transport details including planned/actual departure and arrival</p>
+        <div class="col-list">
+          <span class="col-chip new">ShipmentKey</span>
+          <span class="col-chip new">StageKey</span>
+          <span class="col-chip new">StageType</span>
+          <span class="col-chip new">StageSequence</span>
+          <span class="col-chip new">Route</span>
+          <span class="col-chip new">ShippingType</span>
+          <span class="col-chip new">PlannedDepartureDate</span>
+          <span class="col-chip new">ActualDepartureDate</span>
+          <span class="col-chip new">PlannedArrivalDate</span>
+          <span class="col-chip new">ActualArrivalDate</span>
+          <span class="col-chip new">VendorAccountKey</span>
+          <span class="col-chip new">Distance</span>
+          <span class="col-chip new">TravelDur</span>
+          <span class="col-chip new">DepartureShippingPoint</span>
+          <span class="col-chip new">ArrivalShippingPoint</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">22 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">VBPA</span>
+        <h4>s_sapecc_salesorderparties</h4>
+        <p>Sales Document Partners - new table for Sold-To, Ship-To, Bill-To, and Payer partner functions per sales order</p>
+        <div class="col-list">
+          <span class="col-chip new">SalesOrderKey</span>
+          <span class="col-chip new">PartnerFunction</span>
+          <span class="col-chip new">PartnerCustomerKey</span>
+          <span class="col-chip new">PartnerAddressKey</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">7 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">ADRC</span>
+        <h4>s_sapecc_address</h4>
+        <p>Address Master - entirely new table with name, postal, city, street, country, and state address components</p>
+        <div class="col-list">
+          <span class="col-chip new">AddressKey</span>
+          <span class="col-chip new">ValidFromDate</span>
+          <span class="col-chip new">VersionIDForInternationalAddresses</span>
+          <span class="col-chip new">ValidToDate</span>
+          <span class="col-chip new">Name</span>
+          <span class="col-chip new">Name2..Name4</span>
+          <span class="col-chip new">PostalCode</span>
+          <span class="col-chip new">City</span>
+          <span class="col-chip new">Street</span>
+          <span class="col-chip new">HouseNumber</span>
+          <span class="col-chip new">CountryKey</span>
+          <span class="col-chip new">State</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">16 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">TVSWZ</span>
+        <h4>s_sapecc_shippingpointplant</h4>
+        <p>Shipping Point to Plant - new mapping table linking shipping points to plants</p>
+        <div class="col-list">
+          <span class="col-chip new">ShippingPointKey</span>
+          <span class="col-chip new">PlantKey</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">4 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">T001W</span>
+        <h4>s_sapecc_plantmaster</h4>
+        <p>Plant Master - new reference table for plant names and address mappings</p>
+        <div class="col-list">
+          <span class="col-chip new">PlantKey</span>
+          <span class="col-chip new">PlantName</span>
+          <span class="col-chip new">AddressKey</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-green">NEW</span> <span class="tag tag-purple">5 cols</span></div>
+      </div>
+
+      <div class="card">
+        <span class="card-number">VBUK</span>
+        <h4>s_sapecc_salesorderstatus</h4>
+        <p>Sales Order Status - renamed from salesstatus with accepted_values validation on ProcessingStatus</p>
+        <div class="col-list">
+          <span class="col-chip">SalesDocumentKey</span>
+          <span class="col-chip">ProcessingStatus</span>
+        </div>
+        <div class="card-tag"><span class="tag tag-orange">RENAMED</span> <span class="tag tag-purple">4 cols</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: RE-MODELED TABLES -->
+  <div class="section cascade-section" id="remodeled">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2 class="section-title">Re-modeled Tables</h2>
+    </div>
+    <p class="section-subtitle">6 existing tables significantly enhanced with new columns, type changes, and data quality tests</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>Pre-project Alias</th>
+            <th>Logistics Alias</th>
+            <th>Changes</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">s_sapecc_deliveryheader</td>
+            <td class="mono">supplychain_sapecc_deliveryheader</td>
+            <td class="mono">logistics_sapecc_deliveryheader_v1</td>
+            <td>+4 new cols, 3 type changes, removed duplicates, collapsed v1/v2</td>
+            <td><span class="tag tag-orange">ENHANCED</span></td>
+          </tr>
+          <tr>
+            <td class="mono">s_sapecc_deliveryitem</td>
+            <td class="mono">supplychain_sapecc_deliveryitem</td>
+            <td class="mono">logistics_sapecc_deliveryitem_v1</td>
+            <td>+6 new cols (weights, volumes, units), renamed DeliveryItem &rarr; DeliveryItemKey, collapsed v1/v2</td>
+            <td><span class="tag tag-orange">ENHANCED</span></td>
+          </tr>
+          <tr>
+            <td class="mono">s_sapecc_shipmentheader</td>
+            <td class="mono">supplychain_sapecc_shipmentheader_v1</td>
+            <td class="mono">logistics_sapecc_shipmentheader_v1</td>
+            <td>+8 new cols (status, descriptions, truck, carrier, trip dates), access public &rarr; protected</td>
+            <td><span class="tag tag-orange">ENHANCED</span></td>
+          </tr>
+          <tr>
+            <td class="mono">s_sapecc_shipmentitem</td>
+            <td class="mono">supplychain_sapecc_shipmentitem_v1</td>
+            <td class="mono">logistics_sapecc_shipmentitem_v1</td>
+            <td>Same columns, added FK tests to header+delivery, access public &rarr; protected</td>
+            <td><span class="tag tag-cyan">TESTS ADDED</span></td>
+          </tr>
+          <tr>
+            <td class="mono">s_sapecc_salesorderstatus</td>
+            <td class="mono">supplychain_sapecc_salesstatus</td>
+            <td class="mono">logistics_sapecc_salesorderstatus_v1</td>
+            <td>Table renamed, added unique/not_null + accepted_values ['A','B','C'] test</td>
+            <td><span class="tag tag-gold">RENAMED</span></td>
+          </tr>
+          <tr>
+            <td class="mono">s_sapecc_salesorderparties</td>
+            <td class="mono">&mdash;</td>
+            <td class="mono">logistics_sapecc_salesorderparties_v1</td>
+            <td>Entirely new VBPA partner data table</td>
+            <td><span class="tag tag-green">NEW</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 3: NEW COLUMNS -->
+  <div class="section cascade-section" id="new-columns">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2 class="section-title">New Columns Added to Re-modeled Tables</h2>
+    </div>
+    <p class="section-subtitle">18 new columns added across the re-modeled tables</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>New Column</th>
+            <th>Data Type</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono" rowspan="4">deliveryheader</td><td class="mono">VolumeUnit</td><td>string</td><td>Unit of measure for Volume</td></tr>
+          <tr><td class="mono">WeightUnit</td><td>string</td><td>Unit of measure for GrossWeight</td></tr>
+          <tr><td class="mono">ActualDeliveryDateTime</td><td>timestamp</td><td>Full datetime (was only date before)</td></tr>
+          <tr><td class="mono">BillOfLading</td><td>string</td><td>Renamed from Billoflading, fixed casing</td></tr>
+
+          <tr><td class="mono" rowspan="6">deliveryitem</td><td class="mono">DeliveryItemKey</td><td>string</td><td>Renamed from DeliveryItem for consistency</td></tr>
+          <tr><td class="mono">GrossWeight</td><td>decimal(18,3)</td><td>Item-level weight</td></tr>
+          <tr><td class="mono">GrossWeightUnit</td><td>string</td><td>Weight unit for item</td></tr>
+          <tr><td class="mono">GrossVolumeUnit</td><td>string</td><td>Volume unit for item</td></tr>
+          <tr><td class="mono">SalesOrderKey</td><td>string</td><td>Renamed from SalesOrderNumber</td></tr>
+          <tr><td class="mono">ItemCategoryKey</td><td>string</td><td>Delivery item category</td></tr>
+
+          <tr><td class="mono" rowspan="8">shipmentheader</td><td class="mono">ShipmentEndStatus</td><td>string</td><td>Overall completion status</td></tr>
+          <tr><td class="mono">ShipmentTypeDesc</td><td>string</td><td>Type description text</td></tr>
+          <tr><td class="mono">TruckNumber</td><td>string</td><td>Vehicle identification</td></tr>
+          <tr><td class="mono">ShippingType</td><td>string</td><td>Mode of transport code</td></tr>
+          <tr><td class="mono">ShippingTypeDesc</td><td>string</td><td>Transport mode description</td></tr>
+          <tr><td class="mono">VendorAccountKey</td><td>string</td><td>Carrier/vendor reference</td></tr>
+          <tr><td class="mono">TripStartDate</td><td>date</td><td>Shipment start date</td></tr>
+          <tr><td class="mono">TripEndDate</td><td>date</td><td>Shipment end date</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 4: DATA QUALITY -->
+  <div class="section cascade-section" id="quality">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2 class="section-title">Data Quality Improvements</h2>
+    </div>
+    <p class="section-subtitle">Comprehensive test coverage added across all Logistics tables</p>
+
+    <div class="progress-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+      <div class="progress-card pc-green">
+        <div class="number">6</div>
+        <div class="label">Unique Tests</div>
+      </div>
+      <div class="progress-card pc-cyan">
+        <div class="number">18</div>
+        <div class="label">Not Null Tests</div>
+      </div>
+      <div class="progress-card pc-purple">
+        <div class="number">7</div>
+        <div class="label">FK Relationships</div>
+      </div>
+      <div class="progress-card pc-orange">
+        <div class="number">6</div>
+        <div class="label">Composite Unique</div>
+      </div>
+      <div class="progress-card pc-gold">
+        <div class="number">1</div>
+        <div class="label">Accepted Values</div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Test Type</th>
+            <th>Pre-project</th>
+            <th>Logistics</th>
+            <th>Improvement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>unique / not_null on PKs</td>
+            <td><span class="tag tag-red">None</span></td>
+            <td><span class="tag tag-green">All header tables</span></td>
+            <td>Every primary key validated</td>
+          </tr>
+          <tr>
+            <td>Relationship (FK) tests</td>
+            <td><span class="tag tag-red">None</span></td>
+            <td><span class="tag tag-green">7 relationships</span></td>
+            <td>Item &rarr; Header referential integrity</td>
+          </tr>
+          <tr>
+            <td>Composite unique keys</td>
+            <td><span class="tag tag-red">None</span></td>
+            <td><span class="tag tag-green">6 combinations</span></td>
+            <td>All item/line tables validated</td>
+          </tr>
+          <tr>
+            <td>Freshness window filter</td>
+            <td><span class="tag tag-red">None</span></td>
+            <td><span class="tag tag-green">All tests</span></td>
+            <td>3-day window on __UpdateTimestamp</td>
+          </tr>
+          <tr>
+            <td>Contract enforcement</td>
+            <td><span class="tag tag-orange">Partial</span></td>
+            <td><span class="tag tag-green">100%</span></td>
+            <td>All 16 tables enforce contracts</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 5: NAMING CHANGES -->
+  <div class="section cascade-section" id="naming">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2 class="section-title">Naming Convention Changes</h2>
+    </div>
+    <p class="section-subtitle">Systematic improvements to table and column naming for clarity</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Pre-project (Supply Chain)</th>
+            <th>Current (Logistics)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Alias prefix</td>
+            <td class="mono">supplychain_sapecc_*</td>
+            <td class="mono" style="color:var(--green-light)">logistics_sapecc_*</td>
+          </tr>
+          <tr>
+            <td>Table names</td>
+            <td class="mono">salesheader, salesitem</td>
+            <td class="mono" style="color:var(--green-light)">salesorder, salesorderitem</td>
+          </tr>
+          <tr>
+            <td>Key columns</td>
+            <td class="mono">SalesDocumentKey, DeliveryItem</td>
+            <td class="mono" style="color:var(--green-light)">SalesOrderKey, DeliveryItemKey</td>
+          </tr>
+          <tr>
+            <td>Version strategy</td>
+            <td>Multi-version with column excludes</td>
+            <td style="color:var(--green-light)">Single latest version, all columns</td>
+          </tr>
+          <tr>
+            <td>Data types</td>
+            <td class="mono">SORGKey: int, CustomerKey: string</td>
+            <td class="mono" style="color:var(--green-light)">SORGKey: string/bigint (consistent)</td>
+          </tr>
+          <tr>
+            <td>Descriptions</td>
+            <td><span class="tag tag-red">None</span></td>
+            <td><span class="tag tag-green">All tables described</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 6: NOT CARRIED OVER -->
+  <div class="section cascade-section" id="not-carried">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2 class="section-title">Pre-project Tables Not Carried Over</h2>
+    </div>
+    <p class="section-subtitle">51 Supply Chain domain tables remain in pre-project only (different domain scope)</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Table Name</th>
+            <th>Category</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td class="mono">s_sapecc_quotafileheader</td><td>Production Planning</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>2</td><td class="mono">s_sapecc_itemcatalog</td><td>Production Planning</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>3</td><td class="mono">s_sapecc_quotafileitem</td><td>Production Planning</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>4</td><td class="mono">s_sapecc_tasklistheader</td><td>Production Planning</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>5</td><td class="mono">s_sapecc_tasklistoperation</td><td>Production Planning</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>6</td><td class="mono">s_sapecc_tasklistoperationselection</td><td>Production Planning</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>7</td><td class="mono">s_sapecc_productdocumentsegment</td><td>Materials Management</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>8</td><td class="mono">s_sapecc_productpricinggroupdesc</td><td>Master Data</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>9</td><td class="mono">s_sapecc_manugisticsinfostructure</td><td>Demand Planning</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>10</td><td class="mono">s_sapecc_productionfamily</td><td>Production Planning</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>11</td><td class="mono">s_sapecc_materialvendorstock</td><td>Inventory</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>12</td><td class="mono">s_sapecc_manugisticsopensubcontract</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>13</td><td class="mono">s_sapecc_materialstoragelocationdetails</td><td>Inventory</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>14</td><td class="mono">s_sapecc_materialmrpfirmingdetails</td><td>MRP</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>15</td><td class="mono">s_sapecc_purchasinginforecord</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>16</td><td class="mono">s_sapecc_purchasinginforecordorganizationdetails</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>17</td><td class="mono">s_sapecc_salesheader</td><td>Sales</td><td><span class="tag tag-gold">Replaced</span></td></tr>
+          <tr><td>18</td><td class="mono">s_sapecc_salesitem</td><td>Sales</td><td><span class="tag tag-gold">Replaced</span></td></tr>
+          <tr><td>19</td><td class="mono">s_sapecc_salesitemschedulelines</td><td>Sales</td><td><span class="tag tag-gold">Replaced</span></td></tr>
+          <tr><td>20</td><td class="mono">s_sapecc_salesstatus</td><td>Sales</td><td><span class="tag tag-gold">Replaced</span></td></tr>
+          <tr><td>21</td><td class="mono">s_sapecc_schedulelines</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>22</td><td class="mono">s_sapecc_purchasingheader</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>23</td><td class="mono">s_sapecc_purchasingitem</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>24</td><td class="mono">s_sapecc_asncommunication</td><td>Logistics/ASN</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>25</td><td class="mono">s_sapecc_purchasingpartnerroles</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>26</td><td class="mono">s_sapecc_purchasingitemshippingdetails</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>27</td><td class="mono">s_sapecc_batchstocks</td><td>Inventory</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>28</td><td class="mono">s_sapecc_inspectionlotrecords</td><td>Quality</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>29</td><td class="mono">s_sapecc_vendorstocks</td><td>Inventory</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>30</td><td class="mono">s_sapecc_salesflow</td><td>Sales</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>31</td><td class="mono">s_sapecc_salesitemstatus</td><td>Sales</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>32</td><td class="mono">s_sapecc_vendorconfirmations</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>33</td><td class="mono">s_sapecc_carrier</td><td>Master Data</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>34</td><td class="mono">s_sapecc_carrierix</td><td>Master Data</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>35</td><td class="mono">s_sapecc_inbounddeliveries</td><td>Logistics</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>36</td><td class="mono">s_sapecc_intermediatedatafiles</td><td>Integration</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>37</td><td class="mono">s_sapecc_locationcustomizing</td><td>Master Data</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>38</td><td class="mono">s_sapecc_salesorgshippingtype</td><td>Master Data</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>39</td><td class="mono">s_sapecc_productionorderheader</td><td>Production</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>40</td><td class="mono">s_sapecc_productionorderitem</td><td>Production</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>41</td><td class="mono">s_sapecc_order</td><td>Production</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>42</td><td class="mono">s_sapecc_individualobjectstatus</td><td>Production</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>43</td><td class="mono">s_sapecc_purchasingtype</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>44</td><td class="mono">s_sapecc_headermaterialdocument</td><td>Materials Management</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>45</td><td class="mono">s_sapecc_historypurchasingdocument</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>46</td><td class="mono">s_sapecc_recommendedshipmentsdata</td><td>Logistics</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>47</td><td class="mono">s_sapecc_orderallocation</td><td>Production</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>48</td><td class="mono">s_sapecc_specialprocurement</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>49</td><td class="mono">s_sapecc_handlingunitheader</td><td>Logistics</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>50</td><td class="mono">s_sapecc_indexstocktransportordersmaterial</td><td>Procurement</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>51</td><td class="mono">s_sapecc_factorycalendar</td><td>Master Data</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>52</td><td class="mono">s_sapecc_independentrequirementsmaterial</td><td>MRP</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+          <tr><td>53</td><td class="mono">s_sapecc_independentrequirementsdata</td><td>MRP</td><td><span class="tag tag-silver">SC Only</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>SAP ECC Schema Comparison Report &mdash; Generated 2026-03-09</p>
+    <p style="margin-top:4px">Pre-project: docs/existing/s_sapecc.yml &bull; Current: models/silver/sapecc/s_sapecc.yml</p>
+  </div>
+
+</div>
+
+<script>
+// Cascade animation on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      entry.target.style.animationDelay = `${i * 0.1}s`;
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.cascade-section').forEach(el => observer.observe(el));
+
+// Animate progress bars
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(bar => {
+    bar.style.width = bar.dataset.width;
+  });
+}, 500);
+
+// Nav active state
+function scrollTo(selector) {
+  document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      const id = entry.target.id;
+      document.querySelector(`.nav-link[onclick*="${id}"]`)?.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.section[id]').forEach(s => navObserver.observe(s));
+</script>
+</body>
+</html>

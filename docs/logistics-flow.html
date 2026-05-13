@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logistics Domain — Data Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Maven Pro', 'Segoe UI', system-ui, sans-serif;
+    background: #ffffff;
+    color: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  .slide {
+    width: 1920px;
+    height: 1080px;
+    padding: 44px 50px 32px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a2e;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 24px;
+  }
+
+  .subtitle span { font-weight: 600; color: #4b5563; }
+
+  /* ── Canvas ─────────────────────────────────── */
+  .canvas {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  svg.lines {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Grid: 5 columns ────────────────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: 220px 240px 240px 260px 220px;
+    gap: 20px 70px;
+    position: relative;
+    z-index: 2;
+    justify-content: center;
+    padding: 10px 20px;
+  }
+
+  /* ── Box ─────────────────────────────────────── */
+  .box {
+    font-family: 'Maven Pro', sans-serif;
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+    position: relative;
+    transition: all 0.15s ease;
+    cursor: default;
+  }
+
+  .box:hover { transform: scale(1.04); z-index: 10; }
+
+  .box .title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .box .catalog {
+    font-size: 10.5px;
+    font-weight: 700;
+    opacity: 0.7;
+    letter-spacing: 0.2px;
+    margin-bottom: 3px;
+    font-family: 'Maven Pro', monospace;
+  }
+  .box .detail { font-size: 9.5px; font-weight: 400; opacity: 0.7; }
+
+  /* ── Column headers ─────────────────────────── */
+  .col-label {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 9px 14px;
+    border-radius: 8px;
+    color: #fff;
+  }
+
+  .col-label.bronze  { background: #92400e; }
+  .col-label.silver  { background: #6b7280; }
+  .col-label.gold    { background: #b45309; }
+  .col-label.diamond { background: #7c3aed; }
+  .col-label.consume { background: #059669; }
+
+  /* ── Box colors ─────────────────────────────── */
+  .box.bronze     { background: #fef3c7; border: 1.5px solid #d97706; color: #78350f; }
+  .box.bronze-ext { background: #dbeafe; border: 1.5px solid #3b82f6; color: #1e3a5f; }
+  .box.silver     { background: #f3f4f6; border: 1.5px solid #9ca3af; color: #374151; }
+  .box.gold-sc    { background: #fef9c3; border: 1.5px solid #b45309; color: #713f12; }
+  .box.gold-sales { background: #ffedd5; border: 1.5px solid #ea580c; color: #7c2d12; }
+  .box.masterdata { background: #f0fdf4; border: 1.5px dashed #86efac; color: #166534; }
+  .box.diamond-sc   { background: #ede9fe; border: 1.5px solid #8b5cf6; color: #4c1d95; }
+  .box.diamond-sales { background: #ede9fe; border: 1.5px solid #8b5cf6; color: #4c1d95; }
+  .box.consumer { background: #e0e7ff; border: 1.5px solid #6366f1; color: #312e81; }
+  .box.export   { background: #d1fae5; border: 1.5px solid #10b981; color: #064e3b; }
+
+  /* ── Row labels ─────────────────────────────── */
+  .row-label {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: 1 / -1;
+    margin: 2px 0 -12px;
+  }
+
+  /* ── Highlight ──────────────────────────────── */
+  .box.highlight { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.5); }
+  .line-highlight { stroke-opacity: 1 !important; stroke-width: 2.5 !important; }
+
+  /* ── Legend ──────────────────────────────────── */
+  .legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'Maven Pro', sans-serif; font-size: 11px; color: #6b7280;
+  }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="slide">
+
+  <h1>Logistics Domain — Data Flow</h1>
+  <p class="subtitle">
+    Medallion Architecture &nbsp;|&nbsp;
+    <span>Bronze</span> → <span>Silver</span> → <span>Gold</span> → <span>Diamond</span> → <span>Consumption</span>
+    &nbsp;|&nbsp; Cross-domain sourcing at Gold level
+  </p>
+
+  <div class="canvas" id="canvas">
+    <svg class="lines" id="svg"></svg>
+
+    <div class="grid" id="grid">
+
+      <!-- Row 0: Column headers -->
+      <div class="col-label bronze">Bronze</div>
+      <div class="col-label silver">Silver</div>
+      <div class="col-label gold">Gold</div>
+      <div class="col-label diamond">Diamond</div>
+      <div class="col-label consume">Consumption</div>
+
+      <!-- Row 1: Supply Chain -->
+      <div class="row-label">Supply Chain</div>
+      <div class="box bronze" id="f-brz-sc">
+        <div class="catalog">[edp_prod_bronze.sapecc]</div>
+        <div class="title">SAP ECC (LE/MM)</div>
+        <div class="detail">vttk · vtts · vttp · lfa1 · tvro · t001w · tvstt · tvswz · truck_type</div>
+      </div>
+      <div class="box silver" id="f-slv-sc">
+        <div class="catalog">[edp_prod_silver.sapecc_le · sapecc_cfg]</div>
+        <div class="title">Cleaned Models</div>
+        <div class="detail">shipment · shipment_stage · shipment_item · vendor · route · plant · shipping_point · truck_type</div>
+      </div>
+      <div class="box gold-sc" id="f-gld-sc">
+        <div class="catalog">[edp_prod_gold.supplychain_logistics]</div>
+        <div class="title">Supply Chain</div>
+        <div class="detail">6 dims + fshipments</div>
+      </div>
+      <div class="box diamond-sc" id="f-dia-sc">
+        <div class="catalog">[edp_prod_diamond.supplychain_logistics]</div>
+        <div class="title">shipments</div>
+        <div class="detail">Shipment Count · Volume Fill % · Weight Fill % · Lead Time</div>
+      </div>
+      <div class="box consumer" id="f-bi">
+        <div class="title">Business Intelligence</div>
+        <div class="detail">Power BI</div>
+      </div>
+
+      <!-- Row 2: Sales -->
+      <div class="row-label">Sales</div>
+      <div class="box bronze" id="f-brz-sal">
+        <div class="catalog">[edp_prod_bronze.sapecc]</div>
+        <div class="title">SAP ECC (SD)</div>
+        <div class="detail">vbak · vbap · vbep · vbuk · vbpa · likp · lips · adrc</div>
+      </div>
+      <div class="box silver" id="f-slv-sal">
+        <div class="catalog">[edp_prod_silver.sapecc_sd · sapecc_bp]</div>
+        <div class="title">Cleaned Models</div>
+        <div class="detail">sales_order · SO_item · sched_line · status · party · delivery · delivery_item · address</div>
+      </div>
+      <div class="box gold-sales" id="f-gld-sal">
+        <div class="catalog">[edp_prod_gold.supplychain_logistics]</div>
+        <div class="title">Sales</div>
+        <div class="detail">2 dims + fdelivery_details + fsales_orders</div>
+      </div>
+      <div class="box diamond-sales" id="f-dia-sal">
+        <div class="catalog">[edp_prod_diamond.supplychain_logistics]</div>
+        <div class="title">delivery_details &amp; sales_orders</div>
+        <div class="detail">OTD · IF · OTIF · Order Count · Overdue</div>
+      </div>
+      <div class="box consumer" id="f-agent">
+        <div class="title">Data Agent &amp; Self-Service</div>
+        <div class="detail">Citizen Developers</div>
+      </div>
+
+      <!-- Row 3: External Sources + Master Data + Exports -->
+      <div class="row-label">Shared Data [Master & Reference]</div>
+      <div class="box bronze-ext" id="f-brz-sf">
+        <div class="catalog">[edp_prod_bronze.salesforce]</div>
+        <div class="title">Salesforce CRM</div>
+        <div class="detail">Accounts · Opportunities · Activities · Customer 360</div>
+      </div>
+      <div class="box bronze-ext" id="f-brz-wms">
+        <div class="catalog">[edp_prod_bronze.wms]</div>
+        <div class="title">WMS / Carrier EDI</div>
+        <div class="detail">Warehouse events · Carrier track &amp; trace · Yard check-in/out</div>
+      </div>
+      <div class="box masterdata" id="f-md">
+        <div class="catalog">[edp_prod_gold.masterdata]</div>
+        <div class="title">Master Data (edp_masterdata)</div>
+        <div class="detail">dproduct · dcustomer · dtime · dcountry · sttm_mapping</div>
+      </div>
+      <div></div>
+      <div class="box export" id="f-sweep">
+        <div class="catalog">[share.sweep_supplychain]</div>
+        <div class="title">Sweep (Delta Sharing)</div>
+        <div class="detail">shipments · shipment_legs</div>
+      </div>
+
+      <!-- Row 4: ML -->
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+      <div class="box consumer" id="f-ml">
+        <div class="title">Machine Learning</div>
+        <div class="detail">Data Scientists</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#d97706"></div> Bronze (SAP ECC)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div> Bronze (External)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#9ca3af"></div> Silver</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#b45309"></div> Gold (SC)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ea580c"></div> Gold (Sales)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#86efac; border:1px dashed #22c55e"></div> Master Data</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div> Diamond</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div> Consumer</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Export</div>
+  </div>
+
+</div>
+
+<script>
+// [srcId, tgtId, color, type, label]
+const EDGES = [
+  // Supply Chain: Bronze → Silver → Gold → Diamond
+  ['f-brz-sc',  'f-slv-sc',  '#d97706'],
+  ['f-slv-sc',  'f-gld-sc',  '#6b7280'],
+  ['f-gld-sc',  'f-dia-sc',  '#8b5cf6'],
+
+  // Sales: Bronze → Silver → Gold → Diamond
+  ['f-brz-sal', 'f-slv-sal', '#d97706'],
+  ['f-slv-sal', 'f-gld-sal', '#6b7280'],
+  ['f-gld-sal', 'f-dia-sal', '#8b5cf6'],
+
+  // Cross-domain: Gold ↔ Gold (dashed)
+  ['f-gld-sal', 'f-gld-sc',  '#ea580c', 'cross'],
+  ['f-gld-sc',  'f-gld-sal', '#ea580c', 'cross'],
+
+  // Master Data → Gold domains
+  ['f-md', 'f-gld-sc',  '#86efac'],
+  ['f-md', 'f-gld-sal', '#86efac'],
+
+  // Master Data → Diamond
+  ['f-md', 'f-dia-sc',  '#86efac'],
+  ['f-md', 'f-dia-sal', '#86efac'],
+
+  // Silver → Master Data (vendor/address/plant feed shared dims)
+  ['f-slv-sc',  'f-md', '#9ca3af'],
+  ['f-slv-sal', 'f-md', '#9ca3af'],
+
+  // External sources → Silver
+  ['f-brz-sf',  'f-slv-sal', '#3b82f6', '', 'API'],
+  ['f-brz-wms', 'f-slv-sc',  '#3b82f6', '', 'API'],
+
+  // Diamond → Consumption
+  ['f-dia-sc',  'f-bi',    '#6366f1', '', 'SQL Warehouse'],
+  ['f-dia-sal', 'f-bi',    '#6366f1'],
+  ['f-dia-sc',  'f-agent', '#6366f1', '', 'SQL Warehouse'],
+  ['f-dia-sal', 'f-agent', '#6366f1'],
+  ['f-dia-sc',  'f-ml',    '#6366f1', '', 'Feature Store'],
+  ['f-dia-sal', 'f-ml',    '#6366f1'],
+
+  // Diamond → Export (Sweep)
+  ['f-dia-sc', 'f-sweep', '#10b981', '', 'Sharing'],
+];
+
+function drawLines() {
+  const svg = document.getElementById('svg');
+  const canvas = document.getElementById('canvas');
+  const rect = canvas.getBoundingClientRect();
+
+  svg.setAttribute('width', canvas.scrollWidth);
+  svg.setAttribute('height', canvas.scrollHeight);
+  svg.innerHTML = '';
+
+  // Arrowhead defs per color
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  const colors = ['#d97706','#6b7280','#8b5cf6','#ea580c','#86efac','#6366f1','#10b981','#3b82f6'];
+  colors.forEach(c => {
+    const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+    const id = 'arrow-' + c.replace('#','');
+    marker.setAttribute('id', id);
+    marker.setAttribute('markerWidth', '8');
+    marker.setAttribute('markerHeight', '6');
+    marker.setAttribute('refX', '8');
+    marker.setAttribute('refY', '3');
+    marker.setAttribute('orient', 'auto');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    poly.setAttribute('points', '0 0, 8 3, 0 6');
+    poly.setAttribute('fill', c);
+    poly.setAttribute('fill-opacity', '0.6');
+    marker.appendChild(poly);
+    defs.appendChild(marker);
+  });
+  svg.appendChild(defs);
+
+  EDGES.forEach(([srcId, tgtId, color, type, label]) => {
+    const src = document.getElementById(srcId);
+    const tgt = document.getElementById(tgtId);
+    if (!src || !tgt) return;
+
+    const sr = src.getBoundingClientRect();
+    const tr = tgt.getBoundingClientRect();
+    const ox = canvas.scrollLeft - rect.left;
+    const oy = -rect.top;
+
+    const srcCx = sr.left + sr.width / 2;
+    const tgtCx = tr.left + tr.width / 2;
+    const srcCy = sr.top + sr.height / 2;
+    const tgtCy = tr.top + tr.height / 2;
+
+    let x1, y1, x2, y2;
+    const isHorizontal = Math.abs(tgtCx - srcCx) > Math.abs(tgtCy - srcCy);
+
+    if (isHorizontal) {
+      if (tgtCx > srcCx) {
+        x1 = sr.right + ox; y1 = srcCy + oy;
+        x2 = tr.left + ox;  y2 = tgtCy + oy;
+      } else {
+        x1 = sr.left + ox;  y1 = srcCy + oy;
+        x2 = tr.right + ox; y2 = tgtCy + oy;
+      }
+    } else {
+      if (tgtCy > srcCy) {
+        x1 = srcCx + ox; y1 = sr.bottom + oy;
+        x2 = tgtCx + ox; y2 = tr.top + oy;
+      } else {
+        x1 = srcCx + ox; y1 = sr.top + oy;
+        x2 = tgtCx + ox; y2 = tr.bottom + oy;
+      }
+    }
+
+    const dx = (x2 - x1) * 0.4;
+    const dy = (y2 - y1) * 0.4;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+
+    if (isHorizontal) {
+      path.setAttribute('d', `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);
+    } else {
+      path.setAttribute('d', `M${x1},${y1} C${x1},${y1+dy} ${x2},${y2-dy} ${x2},${y2}`);
+    }
+
+    const isCross = type === 'cross';
+
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', isCross ? '2.5' : '1.8');
+    path.setAttribute('stroke-opacity', isCross ? '0.8' : '0.45');
+    if (isCross) path.setAttribute('stroke-dasharray', '8 4');
+    path.setAttribute('marker-end', `url(#arrow-${color.replace('#','')})`);
+    path.dataset.src = srcId;
+    path.dataset.tgt = tgtId;
+    svg.appendChild(path);
+
+    // Edge label at midpoint
+    if (label) {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+
+      // Background pill
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', mx);
+      text.setAttribute('y', isHorizontal ? my - 6 : my);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('dominant-baseline', 'auto');
+      text.setAttribute('font-family', 'Maven Pro, sans-serif');
+      text.setAttribute('font-size', '9');
+      text.setAttribute('font-weight', '600');
+      text.setAttribute('fill', color);
+      text.setAttribute('fill-opacity', '0.85');
+      text.textContent = label;
+      text.dataset.src = srcId;
+      text.dataset.tgt = tgtId;
+
+      // White background behind text for readability
+      const bbox_pad = 3;
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      svg.appendChild(text);
+      const bb = text.getBBox();
+      bg.setAttribute('x', bb.x - bbox_pad);
+      bg.setAttribute('y', bb.y - 1);
+      bg.setAttribute('width', bb.width + bbox_pad * 2);
+      bg.setAttribute('height', bb.height + 2);
+      bg.setAttribute('rx', '3');
+      bg.setAttribute('fill', '#ffffff');
+      bg.setAttribute('fill-opacity', '0.9');
+      svg.insertBefore(bg, text);
+    }
+  });
+}
+
+function setupHover() {
+  document.querySelectorAll('.box').forEach(node => {
+    node.addEventListener('mouseenter', () => {
+      const id = node.id;
+      document.querySelectorAll('svg path').forEach(p => {
+        if (p.dataset.src === id || p.dataset.tgt === id) {
+          p.classList.add('line-highlight');
+          const otherId = p.dataset.src === id ? p.dataset.tgt : p.dataset.src;
+          const other = document.getElementById(otherId);
+          if (other) other.classList.add('highlight');
+        }
+      });
+      node.classList.add('highlight');
+    });
+    node.addEventListener('mouseleave', () => {
+      document.querySelectorAll('.highlight').forEach(el => el.classList.remove('highlight'));
+      document.querySelectorAll('.line-highlight').forEach(el => el.classList.remove('line-highlight'));
+    });
+  });
+}
+
+window.addEventListener('load', () => { drawLines(); setupHover(); });
+window.addEventListener('resize', drawLines);
+</script>
+
+</body>
+</html>

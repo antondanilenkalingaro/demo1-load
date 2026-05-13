@@ -1,0 +1,146 @@
+trigger:
+- develop
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  versionNumber: $[ replace( replace( variables['Build.BuildNumber'], '.', '' ), '#', '' ) ]
+
+stages:
+- stage: DEV
+  jobs:
+  - job: Confirm
+    displayName: DEV is ready to use 
+    steps:
+    - task: CmdLine@2
+      inputs:
+        script: |
+          echo "Build.BuildNumber: $(Build.BuildNumber)"
+          echo "versionNumber: $(versionNumber)"
+          echo dbt developemnt enviroment is set up
+        
+
+- stage: UAT
+  dependsOn:
+  - DEV
+  jobs: 
+   - deployment: deploy_dbt
+     displayName: Publish UAT dbt code 
+     environment: 'UAT'
+     strategy:
+        runOnce:
+          deploy:
+            steps:
+            - task: Bash@3
+              inputs:
+                targetType: 'inline'
+                script: |
+                  echo '$$$$ Set git account default identity'
+                  git config --global user.email "svc.dbt@ewella.com"
+                  git config --global user.name "svc.dbt"
+            - checkout: self
+              persistCredentials: true   
+              clean: true
+            - task: Bash@3
+              inputs:
+                targetType: 'inline'
+                script: | 
+                  echo "GIT FETCH"       
+                  git fetch --all
+                  echo "GIT BRANCH"
+                  git branch -a
+                  echo "SET sourceBranch"
+                  sourceBranch="remotes/origin/develop"
+                  echo "CREATE NEW RELEASE BRANCH"
+                  git checkout -b release_$(versionNumber) $sourceBranch
+                  echo "GIT STATUS"
+                  git status
+                  echo "GIT PUSH NEW BRANCH"
+                  git push origin release_$(versionNumber)
+            - task: Bash@3
+              inputs:
+                targetType: 'inline'
+                script: | 
+                 echo "GIT FETCH"       
+                  git fetch
+                  echo "GIT BRANCH"
+                  git branch -a
+                  echo "SET sourceBranch"
+                  sourceBranch="remotes/origin/develop"
+                  echo "GIT CHECKOUT RELEASE"
+                  git checkout release
+                  echo "GIT STATUS"
+                  git status
+                  echo "GIT MERGE"
+                  git merge -s subtree release $sourceBranch --allow-unrelated-histories --strategy-option theirs
+                  echo "GIT STATUS"
+                  git status              
+                  echo "GIT PUSH"
+                  git push origin
+                  echo "GIT STATUS"
+                  git status
+
+- stage: PROD
+  dependsOn:
+  - UAT
+  jobs: 
+   - deployment: deploy_dbt
+     displayName: Publish PROD dbt code 
+     environment: 'PROD'
+     strategy:
+        runOnce:
+          deploy:
+            steps:
+            - task: Bash@3
+              inputs:
+                targetType: 'inline'
+                script: |
+                  echo '$$$$ Set git account default identity'
+                  git config --global user.email "svc.dbt@ewella.com"
+                  git config --global user.name "svc.dbt"
+            - checkout: self
+              persistCredentials: true   
+              clean: true
+            - task: Bash@3
+              inputs:
+                targetType: 'inline'
+                script: | 
+                  echo "GIT FETCH"       
+                  git fetch
+                  echo "GIT BRANCH"
+                  git branch -a
+                  echo "SET sourceBranch"
+                  sourceBranch="remotes/origin/release_$(versionNumber)"
+                  echo "GIT CHECKOUT MASTER"
+                  git checkout master
+                  echo "GIT STATUS"
+                  git status
+                  echo "GIT MERGE"
+                  git merge -s subtree master $sourceBranch --allow-unrelated-histories --strategy-option theirs
+                  echo "GIT STATUS"
+                  git status              
+                  echo "GIT PUSH"
+                  git push origin
+                  echo "GIT STATUS"
+                  git status 
+            - task: Bash@3
+              inputs:
+                targetType: 'inline'
+                script: |
+                  echo ">>> Release version: $(versionNumber)"
+                  git fetch --all --prune
+
+                  echo ">>> List of exisiting release_* branches"
+                  git branch -r | grep 'origin/release_' | while read remote_branch; do
+                     
+                      version_num=$(echo "$remote_branch" | sed -E 's#.*/release_([0-9]+)#\1#')
+                      branch_name=$(echo "$remote_branch" | sed 's#origin/##' | xargs)
+
+                      if [ "$version_num" -lt "$(versionNumber)" ]; then
+                          echo "Removing: $branch_name"
+                          git push origin --delete "$branch_name"
+                      else
+                          echo "Leaving: $branch_name"
+                      fi
+                  done

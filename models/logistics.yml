@@ -1,0 +1,7 @@
+version: 2
+
+groups:
+  - name: logistics
+    owner:
+      name: Svetozar Lucic
+      email: svetozar.lucic@wella.com

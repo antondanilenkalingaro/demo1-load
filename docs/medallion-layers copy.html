@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medallion Architecture — Layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Maven Pro', sans-serif;
+    background: #ffffff;
+    color: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .slide {
+    width: 1920px;
+    height: 1080px;
+    padding: 40px 56px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── Header ──────────────────────────────────── */
+  h1 {
+    font-size: 42px;
+    font-weight: 800;
+    color: #1a1a2e;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+    color: #6b7280;
+    margin-bottom: 10px;
+  }
+
+  .subtitle span { font-weight: 600; color: #4b5563; }
+
+  /* ── Description block ───────────────────────── */
+  .description {
+    font-size: 15px;
+    color: #374151;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    max-width: 1600px;
+    background: #f8fafc;
+    border-left: 4px solid #94a3b8;
+    padding: 12px 20px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* ── Layers row ──────────────────────────────── */
+  .layers {
+    display: flex;
+    gap: 14px;
+    height: 520px;
+  }
+
+  /* ── Single layer card ───────────────────────── */
+  .layer {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+
+  .layer-head {
+    padding: 18px 16px 14px;
+    color: #fff;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .layer-name {
+    font-size: 26px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .layer-catalog {
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .layer-body {
+    padding: 14px 18px 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  /* Role pill */
+  .role-pill {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+  }
+
+  /* Goal block */
+  .goal {
+    font-size: 17px;
+    font-weight: 700;
+    color: #374151;
+    text-align: center;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+  }
+
+  /* Description */
+  .desc {
+    font-size: 14px;
+    color: #4b5563;
+    line-height: 1.45;
+    flex-shrink: 0;
+  }
+
+  /* Key facts list */
+  .facts {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: auto;
+  }
+
+  .facts li {
+    font-size: 14px;
+    color: #374151;
+    padding: 4px 10px;
+    border-radius: 4px;
+    line-height: 1.35;
+  }
+
+  /* Schema tag */
+  .schema-tag {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    padding: 5px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+  }
+
+  /* Naming example */
+  .example {
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    padding: 6px 10px;
+    background: #f9fafb;
+    border-radius: 4px;
+    color: #6b7280;
+    border: 1px solid #f3f4f6;
+    word-break: break-all;
+    flex-shrink: 0;
+  }
+
+  .example strong {
+    color: #374151;
+    font-weight: 600;
+  }
+
+  /* ── Arrow between layers ────────────────────── */
+  .arrow-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 0;
+    position: relative;
+    z-index: 5;
+  }
+
+  .arrow-col svg {
+    width: 32px;
+    height: 32px;
+    margin: 0 -16px;
+    flex-shrink: 0;
+  }
+
+  /* ── Transition label ────────────────────────── */
+  .transition-row {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 6px;
+  }
+
+  .transition-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #9ca3af;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+
+  .transition-label .emphasis {
+    color: #ea580c;
+    font-weight: 700;
+  }
+
+  /* ── CORE bar ────────────────────────────────── */
+  .core-bar {
+    display: flex;
+    align-items: center;
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 20px 36px;
+    gap: 32px;
+    margin-top: 6px;
+  }
+
+  .core-label {
+    font-size: 23px;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    flex-shrink: 0;
+  }
+
+  .core-catalog {
+    font-size: 15px;
+    color: #94a3b8;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .core-divider {
+    width: 1px;
+    height: 36px;
+    background: #334155;
+    flex-shrink: 0;
+  }
+
+  .core-schemas {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .core-chip {
+    font-size: 15px;
+    font-weight: 500;
+    color: #e2e8f0;
+    background: #334155;
+    padding: 8px 20px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .core-chip .chip-icon {
+    font-size: 14px;
+    opacity: 0.7;
+  }
+
+  .core-desc {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-left: auto;
+    flex-shrink: 0;
+    max-width: 380px;
+    text-align: right;
+    line-height: 1.45;
+  }
+
+  /* ── Layer-specific colors ───────────────────── */
+  .bronze .layer-head  { background: #92400e; }
+  .bronze .role-pill   { background: #fef3c7; color: #78350f; }
+  .bronze .facts li    { background: #fffbeb; }
+  .bronze .schema-tag  { background: #fef3c7; color: #92400e; }
+
+  .silver .layer-head  { background: #6b7280; }
+  .silver .role-pill   { background: #f3f4f6; color: #374151; }
+  .silver .facts li    { background: #f9fafb; }
+  .silver .schema-tag  { background: #f3f4f6; color: #4b5563; }
+
+  .gold .layer-head    { background: #b45309; }
+  .gold .role-pill     { background: #fef9c3; color: #713f12; }
+  .gold .facts li      { background: #fffbeb; }
+  .gold .schema-tag    { background: #fef9c3; color: #92400e; }
+
+  .diamond .layer-head { background: #7c3aed; }
+  .diamond .role-pill  { background: #ede9fe; color: #4c1d95; }
+  .diamond .facts li   { background: #f5f3ff; }
+  .diamond .schema-tag { background: #ede9fe; color: #6d28d9; }
+
+  .export .layer-head  { background: #059669; }
+  .export .role-pill   { background: #d1fae5; color: #064e3b; }
+  .export .facts li    { background: #ecfdf5; }
+  .export .schema-tag  { background: #d1fae5; color: #065f46; }
+</style>
+</head>
+<body>
+
+<div class="slide">
+
+  <h1>Medallion Architecture: Layers</h1>
+  <p class="subtitle">
+    <span>Pattern B</span>: Catalog-per-Layer-per-Environment &nbsp;|&nbsp;
+    <span>16 catalogs</span> = 5 layers × 3 environments + 1 core
+  </p>
+
+  <div class="description">
+    Each layer in the Medallion architecture has a distinct responsibility. The progression is intentional — data transforms from source-native <strong>(Bronze)</strong> through cleansed and typed <strong>(Silver)</strong> to business-modeled <strong>(Gold)</strong>, consumption-optimized <strong>(Diamond)</strong>, and shared externally <strong>(Export)</strong>. Core provides cross-cutting platform services.
+  </div>
+
+  <!-- ── 5 Layers ──────────────────────────────── -->
+  <div class="layers">
+
+    <!-- BRONZE -->
+    <div class="layer bronze">
+      <div class="layer-head">
+        <div class="layer-name">Bronze</div>
+        <div class="layer-catalog">edp_&lt;env&gt;_bronze</div>
+      </div>
+      <div class="layer-body">
+        <div class="role-pill">Raw Landing</div>
+        <div class="goal">Preserve source fidelity</div>
+        <div class="desc">1:1 mirror of source systems. No transformation, no business logic. The audit trail — everything that entered the platform.</div>
+        <ul class="facts">
+          <li>Ingested as-is from source</li>
+          <li>Source-native names preserved</li>
+          <li>Schema = source system</li>
+        </ul>
+        <div class="schema-tag">schema: &lt;source&gt;</div>
+        <div class="example"><strong>edp_prod_bronze</strong>.sapecc.vbak</div>
+      </div>
+    </div>
+
+    <div class="arrow-col"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <!-- SILVER -->
+    <div class="layer silver">
+      <div class="layer-head">
+        <div class="layer-name">Silver</div>
+        <div class="layer-catalog">edp_&lt;env&gt;_silver</div>
+      </div>
+      <div class="layer-body">
+        <div class="role-pill">Cleansed &amp; Typed</div>
+        <div class="goal">Make data usable</div>
+        <div class="desc">Deduplicated, typed, renamed to business English. Still source-centric — data stays within its source system boundary.</div>
+        <ul class="facts">
+          <li>Deduped, typed, validated</li>
+          <li>Business English names</li>
+          <li>Schema = source + area</li>
+        </ul>
+        <div class="schema-tag">schema: &lt;source&gt;_&lt;area&gt;</div>
+        <div class="example"><strong>edp_prod_silver</strong>.sapecc_sd.order</div>
+      </div>
+    </div>
+
+    <div class="arrow-col"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <!-- GOLD -->
+    <div class="layer gold">
+      <div class="layer-head">
+        <div class="layer-name">Gold</div>
+        <div class="layer-catalog">edp_&lt;env&gt;_gold</div>
+      </div>
+      <div class="layer-body">
+        <div class="role-pill">Business-Modeled</div>
+        <div class="goal">Enable analytics</div>
+        <div class="desc">Multiple sources merge into unified business entities. Dimensional model: facts + dimensions organized by business domain.</div>
+        <ul class="facts">
+          <li>Enterprise data model</li>
+          <li>Cross-source joins</li>
+          <li>Schema = domain + area</li>
+        </ul>
+        <div class="schema-tag">schema: &lt;domain&gt;_&lt;area&gt;</div>
+        <div class="example"><strong>edp_prod_gold</strong>.sales_transactions.forders</div>
+      </div>
+    </div>
+
+    <div class="arrow-col"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <!-- DIAMOND -->
+    <div class="layer diamond">
+      <div class="layer-head">
+        <div class="layer-name">Diamond</div>
+        <div class="layer-catalog">edp_&lt;env&gt;_diamond</div>
+      </div>
+      <div class="layer-body">
+        <div class="role-pill">Consumption-Optimized</div>
+        <div class="goal">Serve unified metrics</div>
+        <div class="desc">Metrics & KPI Registry with Formulas to use in semantic layer Python code.</div>
+        <ul class="facts">
+          <li>Metrics Definitions</li>
+          <li>Dimensions & Filters</li>
+          <li>Lineage</li>
+        </ul>
+        <div class="schema-tag">schema: &lt;domain&gt;_&lt;area&gt;</div>
+        <div class="example"><strong>edp_prod_diamond</strong>.sales.mv_sell_in_volume</div>
+      </div>
+    </div>
+
+    <div class="arrow-col"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6l6 6-6 6" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <!-- EXPORT -->
+    <div class="layer export">
+      <div class="layer-head">
+        <div class="layer-name">Export</div>
+        <div class="layer-catalog">edp_&lt;env&gt;_export</div>
+      </div>
+      <div class="layer-body">
+        <div class="role-pill">Outbound Sharing</div>
+        <div class="goal">Deliver to external consumers</div>
+        <div class="desc">Controlled subsets of Gold/Diamond data for specific recipients. Delta Sharing, column masking, row filters.</div>
+        <ul class="facts">
+          <li>Delta Sharing per recipient</li>
+          <li>Column masking</li>
+          <li>Row Level Security</li>
+          <li>Recipient-specific Model / Product</li>
+        </ul>
+        <div class="schema-tag">model: &lt;recipient&gt;_&lt;domain&gt;</div>
+        <div class="example"><strong>edp_prod_serve</strong>.sweep_supplychain.shipments</div>
+      </div>
+    </div>
+
+  </div><!-- /layers -->
+
+  <!-- ── Transition label ──────────────────────── -->
+  <div class="transition-row">
+    <div class="transition-label">
+      source-native → source-centric → <span class="emphasis">business-centric</span> → consumption → recipient-scoped
+    </div>
+  </div>
+
+  <!-- ── CORE bar ──────────────────────────────── -->
+  <div class="core-bar">
+    <div class="core-label">Core</div>
+    <div class="core-catalog">edp_core</div>
+    <div class="core-divider"></div>
+    <div class="core-schemas">
+      <div class="core-chip"><span class="chip-icon">✨</span> AI-Driven Development Framework <BR>🤖 Agents & 🗒️ Skills</div>
+      <div class="core-chip"><span class="chip-icon">📖</span> dictionary</div>
+      <div class="core-chip"><span class="chip-icon">🏛️</span> data catalog</div>
+      <div class="core-chip"><span class="chip-icon">🚦</span> data observability</div>
+      <div class="core-chip"><span class="chip-icon">🔒</span> security</div>
+      <div class="core-chip"><span class="chip-icon">🔀</span> orchestration</div>
+      <div class="core-chip"><span class="chip-icon">📊</span> KPI's & Metrics Registry</div>
+    </div>
+    <div class="core-desc">Platform backbone — shared across all environments providing unified governance, observability, and orchestration framework</div>
+  </div>
+
+</div><!-- /slide -->
+
+</body>
+</html>

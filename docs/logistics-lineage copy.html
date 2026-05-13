@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logistics Domain — Data Lineage (TO-BE)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Maven Pro', 'Segoe UI', system-ui, sans-serif;
+    background: #ffffff;
+    color: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  /* ── 16:9 Slide Container ────────────────────── */
+  .slide {
+    width: 1920px;
+    height: 1080px;
+    padding: 36px 40px 28px 40px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ──────────────────────────────────── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1a1a2e;
+    letter-spacing: -0.3px;
+  }
+
+  .subtitle {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 14px;
+  }
+
+  .subtitle span { font-weight: 600; color: #4b5563; }
+
+  /* ── Main layout: legend left + diagram right ── */
+  .main {
+    display: flex;
+    flex: 1;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  /* ── Legend (left sidebar) ────────────────────── */
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 14px 14px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    width: 170px;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  .legend-title {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #9ca3af;
+    margin-bottom: 2px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 12px;
+    color: #374151;
+  }
+
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── Canvas ──────────────────────────────────── */
+  .canvas {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  svg.lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Columns ─────────────────────────────────── */
+  .columns {
+    display: grid;
+    grid-template-columns: 140px 220px 210px 210px 200px;
+    gap: 34px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .col-header {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 8px 12px 4px;
+    border-radius: 6px 6px 0 0;
+    text-align: center;
+    color: #fff;
+  }
+
+  .col-schema {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    text-align: center;
+    padding: 2px 12px 7px;
+    border-radius: 0 0 6px 6px;
+    margin-bottom: 8px;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ── Layer colors ────────────────────────────── */
+  .col-header.bronze, .col-schema.bronze  { background: #92400e; }
+  .col-header.silver, .col-schema.silver  { background: #6b7280; }
+  .col-header.gold,   .col-schema.gold    { background: #b45309; }
+  .col-header.diamond,.col-schema.diamond { background: #7c3aed; }
+  .col-header.export, .col-schema.export  { background: #059669; }
+
+  /* ── Group headers ───────────────────────────── */
+  .group-label {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #9ca3af;
+    padding: 9px 8px 3px;
+  }
+
+  /* ── Nodes ───────────────────────────────────── */
+  .node {
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 11.5px;
+    padding: 4px 9px;
+    margin: 1.5px 0;
+    border-radius: 4px;
+    cursor: default;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  .node:hover {
+    z-index: 10;
+    transform: scale(1.03);
+  }
+
+  .node.bronze {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #78350f;
+  }
+
+  .node.silver {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+    color: #374151;
+  }
+
+  .node.gold-dim {
+    background: #fef9c3;
+    border-color: #ca8a04;
+    color: #713f12;
+  }
+
+  .node.gold-fact {
+    background: #ffedd5;
+    border-color: #ea580c;
+    color: #7c2d12;
+    font-weight: 600;
+  }
+
+  .node.diamond {
+    background: #ede9fe;
+    border-color: #8b5cf6;
+    color: #4c1d95;
+    font-weight: 600;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  .node.export {
+    background: #d1fae5;
+    border-color: #10b981;
+    color: #064e3b;
+  }
+
+  .node.consumer {
+    background: #e0e7ff;
+    border-color: #6366f1;
+    color: #312e81;
+    font-style: italic;
+  }
+
+  .node.ext-ref {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+    font-style: italic;
+    border-style: dashed;
+  }
+
+  .node .label { font-family: 'Maven Pro', sans-serif; font-weight: 500; font-size: 11px; }
+  .node .hint  { font-size: 9.5px; color: #9ca3af; margin-left: 4px; font-weight: 400; }
+
+  .node .kpis {
+    display: block;
+    font-size: 9px;
+    font-weight: 400;
+    color: #6d28d9;
+    margin-top: 2px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  .node .dims {
+    display: block;
+    font-size: 8.5px;
+    font-weight: 400;
+    color: #8b5cf6;
+    margin-top: 1px;
+    white-space: normal;
+    line-height: 1.3;
+    opacity: 0.75;
+  }
+
+  /* ── Highlight on hover ──────────────────────── */
+  .node.highlight {
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5);
+  }
+
+  .line-highlight {
+    stroke-opacity: 1 !important;
+    stroke-width: 2 !important;
+  }
+
+  /* ── Tooltip ─────────────────────────────────── */
+  #tooltip {
+    display: none;
+    position: fixed;
+    background: #1e293b;
+    color: #f1f5f9;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: 'Maven Pro', sans-serif;
+    font-size: 12px;
+    max-width: 340px;
+    z-index: 1000;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    line-height: 1.5;
+  }
+
+  #tooltip .tt-name { font-weight: 600; font-size: 12px; }
+  #tooltip .tt-detail { color: #94a3b8; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="slide">
+
+  <div class="header">
+    <h1>Logistics Domain — Data Lineage (TO-BE)</h1>
+  </div>
+  <p class="subtitle">
+    Pattern B: Catalog-per-Layer &nbsp;|&nbsp;
+    <span>edp_prod_bronze</span> → <span>edp_prod_silver</span> → <span>edp_prod_gold</span> → <span>edp_prod_diamond</span> → <span>edp_prod_export</span>
+  </p>
+
+  <div class="main">
+
+    <!-- ── Legend (left) ───────────────────────── -->
+    <div class="legend">
+      <div class="legend-title">Legend</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#d97706"></div> Bronze (SAP ECC)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#9ca3af"></div> Silver (Cleaned)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ca8a04"></div> Gold Dimension</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ea580c"></div> Gold Fact</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div> Diamond (Metric View)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Export (Delta Sharing)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div> Consumer</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#86efac; border: 1px dashed #22c55e"></div> Cross-Domain Ref</div>
+    </div>
+
+    <!-- ── Diagram ─────────────────────────────── -->
+    <div class="canvas" id="canvas">
+      <svg class="lines" id="svg"></svg>
+
+      <div class="columns" id="columns">
+
+        <!-- ═══ BRONZE ═══ -->
+        <div class="column" id="col-bronze">
+          <div class="col-header bronze">Bronze</div>
+          <div class="col-schema bronze">schema: sapecc</div>
+          <div class="group-label">Master Data</div>
+          <div class="node bronze" id="b-lfa1"    data-tt="LFA1 — Vendor master"><span class="label">lfa1</span><span class="hint">vendor</span></div>
+          <div class="node bronze" id="b-adrc"    data-tt="ADRC — Address master"><span class="label">adrc</span><span class="hint">address</span></div>
+          <div class="node bronze" id="b-t001w"   data-tt="T001W — Plant master"><span class="label">t001w</span><span class="hint">plant</span></div>
+          <div class="node bronze" id="b-tvro"    data-tt="TVRO — Route master"><span class="label">tvro</span><span class="hint">route</span></div>
+          <div class="node bronze" id="b-tvstt"   data-tt="TVSTT — Shipping point desc"><span class="label">tvstt</span><span class="hint">ship.pt</span></div>
+          <div class="node bronze" id="b-tvswz"   data-tt="TVSWZ — Shipping point ↔ plant"><span class="label">tvswz</span><span class="hint">sp↔plant</span></div>
+          <div class="group-label">Sales & Delivery</div>
+          <div class="node bronze" id="b-vbak"    data-tt="VBAK — Sales order header"><span class="label">vbak</span><span class="hint">SO hdr</span></div>
+          <div class="node bronze" id="b-vbap"    data-tt="VBAP — Sales order item"><span class="label">vbap</span><span class="hint">SO item</span></div>
+          <div class="node bronze" id="b-vbep"    data-tt="VBEP — SO schedule line"><span class="label">vbep</span><span class="hint">SO sched</span></div>
+          <div class="node bronze" id="b-vbuk"    data-tt="VBUK — SO status"><span class="label">vbuk</span><span class="hint">SO status</span></div>
+          <div class="node bronze" id="b-vbpa"    data-tt="VBPA — SO partner functions"><span class="label">vbpa</span><span class="hint">SO partner</span></div>
+          <div class="node bronze" id="b-likp"    data-tt="LIKP — Delivery header"><span class="label">likp</span><span class="hint">del hdr</span></div>
+          <div class="node bronze" id="b-lips"    data-tt="LIPS — Delivery item"><span class="label">lips</span><span class="hint">del item</span></div>
+          <div class="group-label">Shipments</div>
+          <div class="node bronze" id="b-vttk"    data-tt="VTTK — Shipment header"><span class="label">vttk</span><span class="hint">ship hdr</span></div>
+          <div class="node bronze" id="b-vtts"    data-tt="VTTS — Shipment stage"><span class="label">vtts</span><span class="hint">ship stg</span></div>
+          <div class="node bronze" id="b-vttp"    data-tt="VTTP — Shipment item"><span class="label">vttp</span><span class="hint">ship item</span></div>
+          <div class="group-label">Seed</div>
+          <div class="node bronze" id="b-seed"    data-tt="Custom truck type mapping (seed)"><span class="label">truck_type</span><span class="hint">seed</span></div>
+        </div>
+
+        <!-- ═══ SILVER ═══ -->
+        <div class="column" id="col-silver">
+          <div class="col-header silver">Silver</div>
+          <div class="col-schema silver">schemas: sapecc_bp · cfg · sd · le</div>
+          <div class="group-label">sapecc_bp (Business Partner)</div>
+          <div class="node silver" id="s-vendor"  data-tt="sapecc_bp.vendor — Cleaned vendor master"><span class="label">vendor</span></div>
+          <div class="node silver" id="s-address" data-tt="sapecc_bp.address — Cleaned address"><span class="label">address</span></div>
+          <div class="group-label">sapecc_cfg (Configuration)</div>
+          <div class="node silver" id="s-plant"   data-tt="sapecc_cfg.plant — Plant master"><span class="label">plant</span></div>
+          <div class="node silver" id="s-route"   data-tt="sapecc_cfg.route — Route master"><span class="label">route</span></div>
+          <div class="node silver" id="s-shpt"    data-tt="sapecc_cfg.shipping_point"><span class="label">shipping_point</span></div>
+          <div class="node silver" id="s-shptpl"  data-tt="sapecc_cfg.shipping_point_plant"><span class="label">shipping_point_plant</span></div>
+          <div class="group-label">sapecc_sd (Sales & Distribution)</div>
+          <div class="node silver" id="s-so"      data-tt="sapecc_sd.sales_order"><span class="label">sales_order</span></div>
+          <div class="node silver" id="s-soi"     data-tt="sapecc_sd.sales_order_item"><span class="label">sales_order_item</span></div>
+          <div class="node silver" id="s-sosl"    data-tt="sapecc_sd.sales_order_schedule_line"><span class="label">sales_order_sched_line</span></div>
+          <div class="node silver" id="s-sost"    data-tt="sapecc_sd.sales_order_status"><span class="label">sales_order_status</span></div>
+          <div class="node silver" id="s-sop"     data-tt="sapecc_sd.sales_order_party"><span class="label">sales_order_party</span></div>
+          <div class="node silver" id="s-del"     data-tt="sapecc_sd.delivery"><span class="label">delivery</span></div>
+          <div class="node silver" id="s-deli"    data-tt="sapecc_sd.delivery_item"><span class="label">delivery_item</span></div>
+          <div class="group-label">sapecc_le (Logistics Execution)</div>
+          <div class="node silver" id="s-ship"    data-tt="sapecc_le.shipment"><span class="label">shipment</span></div>
+          <div class="node silver" id="s-shstg"   data-tt="sapecc_le.shipment_stage"><span class="label">shipment_stage</span></div>
+          <div class="node silver" id="s-shitem"  data-tt="sapecc_le.shipment_item"><span class="label">shipment_item</span></div>
+          <div class="group-label">seed</div>
+          <div class="node silver" id="s-truck"   data-tt="seed.truck_type — Truck type mapping"><span class="label">truck_type</span></div>
+        </div>
+
+        <!-- ═══ GOLD ═══ -->
+        <div class="column" id="col-gold">
+          <div class="col-header gold">Gold</div>
+          <div class="col-schema gold">schema: supplychain_logistics</div>
+          <div class="group-label">Dimensions</div>
+          <div class="node gold-dim" id="g-dtrans"  data-tt="dtransporter — Carrier / vendor dimension"><span class="label">dtransporter</span></div>
+          <div class="node gold-dim" id="g-droute"  data-tt="droute — Route dimension"><span class="label">droute</span></div>
+          <div class="node gold-dim" id="g-dship"   data-tt="dshipment — Shipment dimension"><span class="label">dshipment</span></div>
+          <div class="node gold-dim" id="g-dso"     data-tt="dsales_order — Sales order dimension"><span class="label">dsales_order</span></div>
+          <div class="node gold-dim" id="g-dshiploc" data-tt="dshipment_location — Shipping point + plant + address"><span class="label">dshipment_location</span></div>
+          <div class="node gold-dim" id="g-dsoloc"  data-tt="dsales_order_location — Ship-to location from SO partner"><span class="label">dsales_order_location</span></div>
+          <div class="node gold-dim" id="g-ddest"   data-tt="ddestination_address — Shipment stage destination"><span class="label">ddestination_address</span></div>
+          <div class="node gold-dim" id="g-dtruck"  data-tt="dtruck_type — Truck type dimension (from seed)"><span class="label">dtruck_type</span></div>
+          <div class="group-label">Facts</div>
+          <div class="node gold-fact" id="g-fdel"   data-tt="fdelivery_details — Delivery item-level OTD/IF"><span class="label">fdelivery_details</span></div>
+          <div class="node gold-fact" id="g-fship"  data-tt="fshipments — Shipment volume/weight utilization"><span class="label">fshipments</span></div>
+          <div class="node gold-fact" id="g-fso"    data-tt="fsales_orders — Order-level OTIF"><span class="label">fsales_orders</span></div>
+          <div class="group-label">Cross-Domain</div>
+          <div class="node ext-ref" id="g-xprod"    data-tt="masterdata.dproduct — Material / product (shared)"><span class="label">md.dproduct</span></div>
+          <div class="node ext-ref" id="g-xcust"    data-tt="masterdata.dcustomer — Customer hierarchy (shared)"><span class="label">md.dcustomer</span></div>
+          <div class="node ext-ref" id="g-xtime"    data-tt="masterdata.dtime — Fiscal calendar (shared)"><span class="label">md.dtime</span></div>
+          <div class="node ext-ref" id="g-xcountry" data-tt="masterdata.dcountry — Geo hierarchy (shared)"><span class="label">md.dcountry</span></div>
+          <div class="node ext-ref" id="g-dmeasure"    data-tt="masterdata.dmeasures — Measures (shared)"><span class="label">md.dmeasures</span></div>
+        </div>
+
+        <!-- ═══ DIAMOND ═══ -->
+        <div class="column" id="col-diamond">
+          <div class="col-header diamond">Diamond</div>
+          <div class="col-schema diamond">schema: supplychain_logistics</div>
+          <div class="group-label">Dim Metric & KPI's</div>
+          <div class="node diamond" id="d-mvdel"  data-tt="delivery_details — OTD Rate, IF Rate, OTIF Rate, Delivered Qty, Short Ship Qty&#10;Dims: Month/Week/Day, ShipTo, Material, ShippingPoint"><span class="label">delivery_details</span><span class="kpis">OTD Rate · IF Rate · OTIF Rate · Delivered Qty · Short Ship Qty</span><span class="dims">Dims: Month/Week/Day · ShipTo · Material · ShippingPoint</span></div>
+          <div class="node diamond" id="d-mvship" data-tt="shipments — Shipment Count, Volume Fill %, Weight Fill %, Lead Time&#10;Dims: Month/Week/Day, Transporter, Route, TruckType"><span class="label">shipments</span><span class="kpis">Shipment Count · Volume Fill % · Weight Fill % · Lead Time</span><span class="dims">Dims: Month/Week/Day · Transporter · Route · TruckType</span></div>
+          <div class="node diamond" id="d-mvso"   data-tt="sales_orders — OTIF %, OTD %, Order Count, Open Orders, Overdue&#10;Dims: Month/Week/Day, Customer, ShipTo, Status"><span class="label">sales_orders</span><span class="kpis">OTIF % · OTD % · Order Count · Open Orders · Overdue</span><span class="dims">Dims: Month/Week/Day · Customer · ShipTo · Status</span></div>
+
+        </div>
+
+        <!-- ═══ EXPORT / CONSUMERS ═══ -->
+        <div class="column" id="col-export">
+          <div class="col-header export">Consumption</div>
+          <div class="col-schema export">Layer</div>
+          <div class="group-label">Business users & Analysts</div>
+          <div class="node consumer" id="e-pbi"    data-tt="Power BI — reads Diamond models with pre-calculated measures"><span class="label">Business Intelligence</span></div>
+          <div class="group-label">Share Recipients [no-copy]</div>
+          <div class="node export" id="e-swship"   data-tt="sweep_supplychain.shipments — Shipment header for carbon accounting"><span class="label">sweep.shipments</span></div>
+          <div class="node export" id="e-swlegs"   data-tt="sweep_supplychain.shipment_legs — Multi-stop legs for emission modeling"><span class="label">sweep.shipment_legs</span></div>
+          <div class="group-label">Citizen Developers</div>
+          <div class="node consumer" id="e-agent"   data-tt="Data Agent — AI-driven autonomous analytics, anomaly detection, and automated insight generation"><span class="label">Data Agent</span></div>
+          <div class="node consumer" id="e-selfserv" data-tt="Self-Service — Ad-hoc queries and exploration via SQL Warehouse, notebooks, and Databricks dashboards"><span class="label">Self-Service</span></div>
+          <div class="group-label">Data Scientists</div>
+          <div class="node consumer" id="e-ml"       data-tt="Machine Learning — Predictive models for demand forecasting, ETA prediction, and fill-rate optimization"><span class="label">Machine Learning</span></div>
+
+        </div>
+
+      </div><!-- /columns -->
+    </div><!-- /canvas -->
+
+  </div><!-- /main -->
+
+</div><!-- /slide -->
+
+<div id="tooltip"></div>
+
+<script>
+// ─── Edge definitions ────────────────────────────────────────────────
+const EDGES = [
+  // Bronze → Silver
+  ['b-lfa1','s-vendor','#d97706'],
+  ['b-adrc','s-address','#d97706'],
+  ['b-t001w','s-plant','#d97706'],
+  ['b-tvro','s-route','#d97706'],
+  ['b-tvstt','s-shpt','#d97706'],
+  ['b-tvswz','s-shptpl','#d97706'],
+  ['b-vbak','s-so','#d97706'],
+  ['b-vbap','s-soi','#d97706'],
+  ['b-vbep','s-sosl','#d97706'],
+  ['b-vbuk','s-sost','#d97706'],
+  ['b-vbpa','s-sop','#d97706'],
+  ['b-likp','s-del','#d97706'],
+  ['b-lips','s-deli','#d97706'],
+  ['b-vttk','s-ship','#d97706'],
+  ['b-vtts','s-shstg','#d97706'],
+  ['b-vttp','s-shitem','#d97706'],
+  ['b-seed','s-truck','#d97706'],
+
+  // Silver → Gold dimensions
+  ['s-vendor','g-dtrans','#6b7280'],
+  ['s-address','g-dshiploc','#6b7280'],
+  ['s-address','g-dsoloc','#6b7280'],
+  ['s-address','g-ddest','#6b7280'],
+  ['s-plant','g-dshiploc','#6b7280'],
+  ['s-route','g-droute','#6b7280'],
+  ['s-shpt','g-dshiploc','#6b7280'],
+  ['s-shptpl','g-dshiploc','#6b7280'],
+  ['s-so','g-dso','#6b7280'],
+  ['s-sost','g-dso','#6b7280'],
+  ['s-sop','g-dsoloc','#6b7280'],
+  ['s-ship','g-dship','#6b7280'],
+  ['s-shstg','g-ddest','#6b7280'],
+  ['s-truck','g-dtruck','#6b7280'],
+
+  // Silver → Gold facts
+  ['s-soi','g-fdel','#ea580c'],
+  ['s-sosl','g-fdel','#ea580c'],
+  ['s-del','g-fdel','#ea580c'],
+  ['s-deli','g-fdel','#ea580c'],
+  ['s-ship','g-fship','#ea580c'],
+  ['s-shitem','g-fship','#ea580c'],
+  ['s-del','g-fship','#ea580c'],
+  ['s-shstg','g-fship','#ea580c'],
+  ['s-sop','g-fso','#ea580c'],
+
+  // Gold internal
+  ['g-dso','g-fso','#b45309'],
+  ['g-fdel','g-fso','#b45309'],
+  ['g-dtruck','g-fship','#b45309'],
+
+  // Cross-domain refs → Gold
+  ['g-xprod','g-fdel','#86efac'],
+  ['g-xcust','g-fdel','#86efac'],
+  ['g-xcust','g-fso','#86efac'],
+  ['g-xtime','g-fso','#86efac'],
+  ['g-xcountry','g-dshiploc','#86efac'],
+  ['g-xcountry','g-dsoloc','#86efac'],
+  ['g-xcountry','g-ddest','#86efac'],
+
+  // Cross-domain refs → Diamond (measures)
+  ['g-dmeasure','d-mvdel','#86efac'],
+  ['g-dmeasure','d-mvship','#86efac'],
+  ['g-dmeasure','d-mvso','#86efac'],
+
+  // Gold → Diamond
+  ['g-fdel','d-mvdel','#8b5cf6'],
+  ['g-fship','d-mvship','#8b5cf6'],
+  ['g-fso','d-mvso','#8b5cf6'],
+
+  // Diamond → Power BI
+  ['d-mvdel','e-pbi','#6366f1'],
+  ['d-mvship','e-pbi','#6366f1'],
+  ['d-mvso','e-pbi','#6366f1'],
+
+  // Diamond → Data Agent
+  ['d-mvdel','e-agent','#6366f1'],
+  ['d-mvship','e-agent','#6366f1'],
+  ['d-mvso','e-agent','#6366f1'],
+
+  // Diamond → Machine Learning
+  ['d-mvdel','e-ml','#6366f1'],
+  ['d-mvship','e-ml','#6366f1'],
+  ['d-mvso','e-ml','#6366f1'],
+
+  // Diamond → Self-Service
+  ['d-mvdel','e-selfserv','#6366f1'],
+  ['d-mvship','e-selfserv','#6366f1'],
+  ['d-mvso','e-selfserv','#6366f1'],
+
+  // Gold → Export (Sweep)
+  ['g-fship','e-swship','#10b981'],
+  ['g-fship','e-swlegs','#10b981'],
+];
+
+// ─── Draw edges as SVG paths ─────────────────────────────────────────
+function drawLines() {
+  const svg = document.getElementById('svg');
+  const canvas = document.getElementById('canvas');
+  const rect = canvas.getBoundingClientRect();
+
+  svg.setAttribute('width', canvas.scrollWidth);
+  svg.setAttribute('height', canvas.scrollHeight);
+  svg.innerHTML = '';
+
+  EDGES.forEach(([srcId, tgtId, color]) => {
+    const src = document.getElementById(srcId);
+    const tgt = document.getElementById(tgtId);
+    if (!src || !tgt) return;
+
+    const sr = src.getBoundingClientRect();
+    const tr = tgt.getBoundingClientRect();
+    const ox = canvas.scrollLeft - rect.left;
+    const oy = -rect.top;
+
+    const x1 = sr.right + ox;
+    const y1 = sr.top + sr.height / 2 + oy;
+    const x2 = tr.left + ox;
+    const y2 = tr.top + tr.height / 2 + oy;
+
+    const dx = (x2 - x1) * 0.45;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', '1.2');
+    path.setAttribute('stroke-opacity', '0.35');
+    path.dataset.src = srcId;
+    path.dataset.tgt = tgtId;
+    svg.appendChild(path);
+  });
+}
+
+// ─── Hover highlight ─────────────────────────────────────────────────
+function setupHover() {
+  document.querySelectorAll('.node').forEach(node => {
+    node.addEventListener('mouseenter', () => {
+      const id = node.id;
+      document.querySelectorAll('svg path').forEach(p => {
+        if (p.dataset.src === id || p.dataset.tgt === id) {
+          p.classList.add('line-highlight');
+          const otherId = p.dataset.src === id ? p.dataset.tgt : p.dataset.src;
+          const other = document.getElementById(otherId);
+          if (other) other.classList.add('highlight');
+        }
+      });
+      node.classList.add('highlight');
+    });
+    node.addEventListener('mouseleave', () => {
+      document.querySelectorAll('.highlight').forEach(el => el.classList.remove('highlight'));
+      document.querySelectorAll('.line-highlight').forEach(el => el.classList.remove('line-highlight'));
+    });
+  });
+}
+
+// ─── Tooltip ─────────────────────────────────────────────────────────
+function setupTooltip() {
+  const tt = document.getElementById('tooltip');
+  document.querySelectorAll('.node[data-tt]').forEach(node => {
+    node.addEventListener('mouseenter', e => {
+      const text = node.dataset.tt;
+      const parts = text.split('—');
+      tt.innerHTML = `<div class="tt-name">${parts[0].trim()}</div>` +
+        (parts[1] ? `<div class="tt-detail">${parts.slice(1).join('—').trim()}</div>` : '');
+      tt.style.display = 'block';
+    });
+    node.addEventListener('mousemove', e => {
+      tt.style.left = (e.clientX + 14) + 'px';
+      tt.style.top  = (e.clientY + 14) + 'px';
+    });
+    node.addEventListener('mouseleave', () => { tt.style.display = 'none'; });
+  });
+}
+
+// ─── Init ────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  drawLines();
+  setupHover();
+  setupTooltip();
+});
+window.addEventListener('resize', drawLines);
+</script>
+
+</body>
+</html>

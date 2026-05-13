@@ -1,0 +1,11 @@
+Source Table,Description
+VTTK,Shipment Header
+VTTS,Stage of Shipment
+LIKP,Delivery Header. 1 Shipment == 1 or many Deliveries. 1 Shipment == 1 or mnay Customers. 1 Delivery == 1 Customer
+LIPS,Delivery Items
+LFA1 ,Transporter details
+ADRC,Addresses
+TVSTT,Location Description
+TVRO,Route Details
+KNA1 ,Customer Details
+MARA ,Material Details

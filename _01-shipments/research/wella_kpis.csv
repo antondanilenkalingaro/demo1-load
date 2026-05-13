@@ -1,0 +1,11 @@
+NP,KPI,Domain,Formula,Definition,D4i,Sources Types,Source Systems Names
+1,OTD (On-Time Delivery),Logistics ,,Percentage of customer orders delivered on time.,0.7,,
+2,OTIF (On-Time In-Full),Logistics ,,Percentage of customer orders delivered on time and in full quantity.,0.7,,
+3,Vehicle Fill Rate (VFR) ,Logistics ,,VFR measures the extent to which a transport vehicle’s available capacity is utilized for a shipment.,1,WMS/TMS,WMS - SAP XXX
+4,Parcel Fill Rate (PFR) ,Logistics ,,PFR measures how efficiently the available capacity of a parcel is utilized.,?,WMS,
+5,Warehouse Throughput,Logistics ,,Number of order lines / pallets / boxes / items processed per period.,?,WMS,
+6,Warehouse Space Utilization ,Logistics ,,Usage of storage capacity.,?,WMS,
+7,Order Picking Accuracy,Logistics ,,Percentage of orders picked without errors.,?,WMS,
+8,Inventory Value ,Inventory,,"Total inventory value (by plant, DC, material, category).",,,
+9,Days on Hand (DoH),Inventory,,Number of days current inventory will cover based on average demand.,100, supply chain planning,
+10,Inventory turnover ,Inventory,,Cost of Goods Sold divided by average inventory value.,100, supply chain planning,

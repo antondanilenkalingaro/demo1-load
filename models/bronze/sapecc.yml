@@ -1,0 +1,302 @@
+version: 2
+
+sources:
+  - name: sapecc
+    description: SAP ECC source tables for Logistics domain
+    database: |
+      {%- if target.name == "dev-wdp01" -%} edp_dev
+      {%- elif target.name == "uat-wdp01" -%} edp_uat
+      {%- elif target.name == "prod-wdp01" -%} edp_prod
+      {%- else -%} edp_dev
+      {%- endif -%}
+    schema: bronze
+    loader: fivetran
+    config:
+      loaded_at_field: __CreateTimestamp
+      tags: ['bronze', 'sapecc', 'internal', 'logistics']
+      meta:
+        owner: "svetozar.lucic@wella.com"
+      freshness:
+        warn_after:
+          count: 1
+          period: day
+        error_after:
+          count: 2
+          period: day
+        filter: datediff(__CreateTimestamp, current_timestamp()) < 3
+
+    tables:
+      - name: lfa1
+        identifier: md_sapecc_lfa1
+        description: SAP ECC vendor master data including transporter and carrier details.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: LFA1
+        columns:
+          - name: LIFNR
+            description: Vendor account number
+            data_tests:
+              - unique
+              - not_null
+
+      - name: likp
+        identifier: supplychain_sapecc_likp
+        description: SAP ECC delivery header data with shipping and delivery dates.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: LIKP
+        columns:
+          - name: VBELN
+            description: Delivery number
+            data_tests:
+              - unique
+              - not_null
+
+      - name: lips
+        identifier: supplychain_sapecc_lips
+        description: SAP ECC delivery item data with materials, quantities, and weights.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: LIPS
+        columns:
+          - name: VBELN
+            description: Delivery number
+            data_tests:
+              - not_null
+          - name: POSNR
+            description: Delivery item number
+            data_tests:
+              - not_null
+
+      - name: tvro
+        identifier: md_sapecc_tvro
+        description: SAP ECC route master data with transportation route definitions.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: TVRO
+        columns:
+          - name: ROUTE
+            description: Route key
+            data_tests:
+              - unique:
+                  config:
+                    where: "MANDT = '400'"
+              - not_null
+
+      - name: tvstt
+        identifier: md_sapecc_tvstt
+        description: SAP ECC shipping point description texts.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: TVSTT
+        columns:
+          - name: SPRAS
+            description: Language key
+            data_tests:
+              - not_null
+          - name: VSTEL
+            description: Shipping point
+            data_tests:
+              - not_null
+
+      - name: vbak
+        identifier: supplychain_sapecc_vbak
+        description: SAP ECC sales order header data with order types and dates.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: VBAK
+        columns:
+          - name: VBELN
+            description: Sales order number
+            data_tests:
+              - unique
+              - not_null
+
+      - name: vbap
+        identifier: supplychain_sapecc_vbap
+        description: SAP ECC sales order item data with materials, quantities, and pricing.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: VBAP
+        columns:
+          - name: VBELN
+            description: Sales order number
+            data_tests:
+              - not_null
+          - name: POSNR
+            description: Sales order item number
+            data_tests:
+              - not_null
+
+      - name: vbep
+        identifier: supplychain_sapecc_vbep
+        description: SAP ECC sales order schedule line data with delivery dates and quantities.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: VBEP
+        columns:
+          - name: VBELN
+            description: Sales order number
+            data_tests:
+              - not_null
+          - name: POSNR
+            description: Item number
+            data_tests:
+              - not_null
+          - name: ETENR
+            description: Schedule line number
+            data_tests:
+              - not_null
+
+      - name: vbpa
+        identifier: supplychain_sapecc_vbpa
+        description: SAP ECC sales document partner data with partner functions per sales order.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: VBPA
+        columns:
+          - name: VBELN
+            description: Sales document number
+            data_tests:
+              - not_null
+          - name: POSNR
+            description: Item number (000000 = header level)
+            data_tests:
+              - not_null
+          - name: PARVW
+            description: Partner function code
+            data_tests:
+              - not_null
+
+      - name: vbuk
+        identifier: supplychain_sapecc_vbuk
+        description: SAP ECC sales document status header data.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: VBUK
+        columns:
+          - name: VBELN
+            description: Sales document number
+            data_tests:
+              - unique
+              - not_null
+
+      - name: vttk
+        identifier: supplychain_sapecc_vttk
+        description: SAP ECC shipment header data with transport planning and execution details.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: VTTK
+        columns:
+          - name: TKNUM
+            description: Shipment number
+            data_tests:
+              - unique
+              - not_null
+
+      - name: vttp
+        identifier: supplychain_sapecc_vttp
+        description: SAP ECC shipment item data linking shipments to deliveries.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: VTTP
+        columns:
+          - name: TKNUM
+            description: Shipment number
+            data_tests:
+              - not_null
+          - name: VBELN
+            description: Delivery number
+            data_tests:
+              - not_null
+
+      - name: vtts
+        identifier: supplychain_sapecc_vtts
+        description: SAP ECC shipment stage data with leg-level transport details.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: VTTS
+        columns:
+          - name: TKNUM
+            description: Shipment number
+            data_tests:
+              - not_null
+          - name: TSNUM
+            description: Stage number
+            data_tests:
+              - not_null
+
+      - name: adrc
+        identifier: md_sapecc_adrc
+        description: SAP ECC address master data with city, postal code, country, and street details.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: ADRC
+        columns:
+          - name: ADDRNUMBER
+            description: Address number
+            data_tests:
+              - not_null
+
+      - name: tvswz
+        identifier: md_sapecc_tvswz
+        description: SAP ECC shipping point to plant assignment mapping.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: TVSWZ
+        columns:
+          - name: VSTEL
+            description: Shipping point
+            data_tests:
+              - not_null
+          - name: WERKS
+            description: Plant key
+            data_tests:
+              - not_null
+
+      - name: t001w
+        identifier: md_sapecc_t001w
+        description: SAP ECC plant master data with address number mapping.
+        config:
+          tags: ['daily']
+          meta:
+            owner: "svetozar.lucic@wella.com"
+            source_object_name: T001W
+        columns:
+          - name: WERKS
+            description: Plant key
+            data_tests:
+              - unique:
+                  config:
+                    where: "MANDT = '400'"
+              - not_null

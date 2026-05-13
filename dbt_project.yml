@@ -1,0 +1,74 @@
+name: edp_logistics
+
+config-version: 2
+version: '7.0.0'
+
+profile: 'edp_default'
+
+dbt-cloud:
+    project-id: 15000
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+flags:
+  use_materialization_v2: true
+  use_safer_relation_operations: true
+  use_user_folder_for_python: true
+  require_generic_test_arguments_property: true
+  use_managed_iceberg: true
+quoting:
+  database: true
+  schema: true
+  identifier: true
+
+vars:
+  data_domain: 'logistics'
+
+models:
+  edp_logistics:
+    +group: logistics
+    silver:
+      +schema: silver
+      +tags:
+        - silver
+        - logistics
+      +pre-hook:
+        - "{{edp_core.hook('PRE_COLUMN_MASKING')}}"
+      +post-hook:
+        - "{{edp_core.hook('POST_COLUMN_MASKING')}}"
+        - "{{edp_core.hook('EDP_SU_GRANT')}}"
+        - "{{edp_core.hook('OWNER')}}"
+        - "{{edp_core.hook('VERSION_TAG')}}"
+        - "{{edp_core.hook('ADD_COLUMNS_COMMENTS')}}"
+      sapecc:
+        +location_root: "abfss://silver@{{ env_var('DBT_ADLS') }}.dfs.core.windows.net/Logistics/SAP"
+        +tags:
+          - sap
+        +post-hook:
+          - "{{edp_core.hook('VACUUM')}}"
+          - "{{edp_core.hook('SCHEDULE_TAG',tag_value = 'daily')}}"
+
+    gold:
+      +schema: gold
+      +location_root: "abfss://gold@{{ env_var('DBT_ADLS') }}.dfs.core.windows.net/Logistics"
+      +tags:
+        - gold
+        - logistics
+      +pre-hook:
+        - "{{edp_core.hook('PRE_COLUMN_MASKING')}}"
+        - "{{edp_core.hook('PRE_RLS_FILTERING')}}"
+      +post-hook:
+        - "{{edp_core.hook('POST_COLUMN_MASKING')}}"
+        - "{{edp_core.hook('POST_RLS_FILTERING')}}"
+        - "{{edp_core.hook('EDP_SU_GRANT')}}"
+        - "{{edp_core.hook('OWNER')}}"
+        - "{{edp_core.hook('VERSION_TAG')}}"
+        - "{{edp_core.hook('ADD_COLUMNS_COMMENTS')}}"

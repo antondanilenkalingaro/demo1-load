@@ -1,0 +1,47 @@
+KPI Name,Column1,Area,Category,Sub Domain,wella
+OTIF (On-Time In-Full),,Transportation,Operational KPIs,Logistics,1.0
+OTD (On-Time Delivery),,Transportation,Operational KPIs,Logistics,1.0
+IF (In-Full),,Transportation,Operational KPIs,Logistics,0.0
+Transit Time Reliability,,Transportation,Operational KPIs,,
+Vehicle Fill Rate, (VFR: volume/weight/vehicle),Transportation,Operational KPIs,Logistics,1.0
+Parcel Fill Rate (PFR),,Transportation,Operational KPIs,Logistics,1.0
+Transportation Cost per Shipment / Unit,,Transportation,Financial / Cost / Budget KPIs,,
+Freight Budget vs Actual,,Transportation,Financial / Cost / Budget KPIs,,
+Cost per Lane / Route,,Transportation,Financial / Cost / Budget KPIs,,
+Accessorial & Exception Costs,,Transportation,Financial / Cost / Budget KPIs,,
+Cost of Expedites,,Transportation,Financial / Cost / Budget KPIs,,
+Transport Capacity vs Demand,,Transportation,Planning KPIs,,
+Lane / Route Forecast Accuracy,,Transportation,Planning KPIs,,
+Mode Mix Planning Accuracy,,Transportation,Planning KPIs,,
+Carrier Capacity Commitment,,Transportation,Planning KPIs,,
+Network Utilization Forecast,,Transportation,Planning KPIs,,
+Throughput ,(pallets/cases per day),Warehousing and Storage,Operational KPIs,Logistics,1.0
+Picking Accuracy,Order Picking Accuracy,Warehousing and Storage,Operational KPIs,Logistics,1.0
+Order Cycle Time,,Warehousing and Storage,Operational KPIs,,
+Dock-to-Stock Time,,Warehousing and Storage,Operational KPIs,,
+Space Utilization (%),,Warehousing and Storage,Operational KPIs,Logistics,1.0
+Cost per Order / Pallet / Case,,Warehousing and Storage,Financial / Cost / Budget KPIs,,
+Warehouse Operating Cost,,Warehousing and Storage,Financial / Cost / Budget KPIs,,
+Labor Cost per Unit,,Warehousing and Storage,Financial / Cost / Budget KPIs,,
+Storage Cost per Pallet,,Warehousing and Storage,Financial / Cost / Budget KPIs,,
+Cost of Re-handling / Re-work,,Warehousing and Storage,Financial / Cost / Budget KPIs,,
+Capacity Utilization Forecast,,Warehousing and Storage,Planning KPIs,,
+Labor Capacity vs Plan (capacity vs forecast),,Warehousing and Storage,Planning KPIs,,
+Slotting / Zoning Effectiveness,,Warehousing and Storage,Planning KPIs,,
+Space Utilization Forecast,,Warehousing and Storage,Planning KPIs,,
+Peak Volume Readiness,,Warehousing and Storage,Planning KPIs,,
+Inventory Accuracy (%),,Inventory Management,Operational KPIs,,
+Stock Availability (%),,Inventory Management,Operational KPIs,,
+Stock-out Rate,,Inventory Management,Operational KPIs,,
+Backorder Level,,Inventory Management,Operational KPIs,,
+Inventory Turnover (Ops view),,Inventory Management,Operational KPIs,,
+Inventory Holding Cost,,Inventory Management,Financial / Cost / Budget KPIs,,
+Working Capital Tied in Inventory,,Inventory Management,Financial / Cost / Budget KPIs,,
+Excess Inventory Value,,Inventory Management,Financial / Cost / Budget KPIs,,
+Obsolete / Slow-Moving Inventory Value,,Inventory Management,Financial / Cost / Budget KPIs,,
+Write-offs / Scrap Cost,,Inventory Management,Planning KPIs,,
+Days / Weeks of Supply (Coverage),,Inventory Management,Planning KPIs,,
+Safety Stock Adherence,,Inventory Management,Planning KPIs,,
+Target vs Actual Inventory Level,,Inventory Management,Planning KPIs,,
+Inventory Rebalancing Effectiveness,,Inventory Management,Planning KPIs,,
+Forecast Accuracy (inventory-relevant SKUs),,Inventory Management,Planning KPIs,,
